@@ -21,7 +21,8 @@ export const INSTRUMENTS: Instrument[] = [
     description:
       "Construida con cuerpo de aliso seleccionado y mástil de arce en perfil C moderno. Sus tres pastillas single-coil bobinadas a mano entregan agudos definidos, medios equilibrados y gran versatilidad para rock, blues y funk.",
     imageUrl: "/images/guitarra.jpg",
-    modelUrl: "/models/stratocaster-sunburst.glb",
+    modelUrl: "/models/guitarra.glb",
+    hasGlbModel: true,
     accentColor: "#d97706",
     specs: {
       material: "Aliso y arce tostado",
@@ -39,17 +40,18 @@ export const INSTRUMENTS: Instrument[] = [
     price: 1890,
     stock: 3,
     shortDescription:
-      "Cuerpo sólido de caoba con tapa de arce y humbuckers de alta ganancia.",
+      "Cuerpo sólido de caoba con acabado ébano brillante y humbuckers de alta ganancia.",
     description:
-      "Sustain profundo y ataque contundente gracias a su construcción en caoba maciza con mástil encolado. Equipada con pastillas humbucker de alnico para tonos cálidos en limpio y saturación rica en overdrive.",
+      "Sustain profundo y ataque contundente gracias a su construcción en caoba maciza con mástil encolado. Equipada con pastillas humbucker de alnico para tonos cálidos en limpio y saturación rica en overdrive. Acabado ébano brillo con incrustaciones trapezoides y herrajes niquelados.",
     imageUrl: "/images/guitarra_gibson.jpg",
-    modelUrl: "/models/les-paul-ebony.glb",
-    accentColor: "#eab308",
+    modelUrl: "/models/guitarra-gibson.glb",
+    hasGlbModel: true,
+    accentColor: "#0a0a0c",
     specs: {
       material: "Caoba y diapasón de palorrosa",
       origin: "EE. UU.",
       weight: "4.1 kg",
-      highlight: "Pastillas Humbucker Alnico V",
+      highlight: "Pastillas Humbucker Alnico V · Acabado Ébano Brillo",
     },
   },
   {
@@ -61,17 +63,18 @@ export const INSTRUMENTS: Instrument[] = [
     price: 1320,
     stock: 4,
     shortDescription:
-      "Bajo eléctrico de 4 cuerdas con mástil estrecho y doble pastilla single-coil.",
+      "Bajo eléctrico de 4 cuerdas con acabado Midnight Wine y doble pastilla single-coil.",
     description:
-      "Diseñado para ofrecer articulación rápida y graves sólidos en cualquier mezcla. Su mástil delgado facilita el slap y las líneas melódicas rápidas, mientras el circuito pasivo permite mezclar ambas pastillas con precisión.",
+      "Diseñado para ofrecer articulación rápida y graves sólidos en cualquier mezcla. Su mástil delgado facilita el slap y las líneas melódicas rápidas, mientras el circuito pasivo permite mezclar ambas pastillas con precisión. Acabado Midnight Wine brillante con golpeador blanco y diapasón de palorrosa con incrustaciones de puntos.",
     imageUrl: "/images/bajo.jpg",
-    modelUrl: "/models/jazz-bass-midnight.glb",
-    accentColor: "#38bdf8",
+    modelUrl: "/models/bajo.glb",
+    hasGlbModel: true,
+    accentColor: "#4a1a1a",
     specs: {
-      material: "Fresno ligero y arce",
+      material: "Alder y arce",
       origin: "México",
       weight: "4.0 kg",
-      highlight: "20 trastes medium jumbo",
+      highlight: "20 trastes medium jumbo · Doble pastilla Jazz Bass",
     },
   },
   {
@@ -83,17 +86,18 @@ export const INSTRUMENTS: Instrument[] = [
     price: 2150,
     stock: 2,
     shortDescription:
-      "Sintetizador polifónico de 61 teclas semicontrapesadas con filtro analógico.",
+      "Sintetizador polifónico de 61 teclas con chasis rojo y panel de control completo.",
     description:
-      "Motor híbrido con osciladores de alta estabilidad, filtro paso-bajo resonante y matriz de modulación directa en panel. Ideal para diseño sonoro en estudio y ejecución expresiva en directo con aftertouch.",
+      "Motor híbrido con osciladores de alta estabilidad, filtro paso-bajo resonante y matriz de modulación directa en panel. Chasis rojo brillante con panel de control oscuro, 61 teclas (blancas y negras), drawbars, perillas, botones y pantalla OLED. Ideal para diseño sonoro en estudio y ejecución expresiva en directo con aftertouch.",
     imageUrl: "/images/teclado.jpg",
-    modelUrl: "/models/synth-stage-61.glb",
-    accentColor: "#a855f7",
+    modelUrl: "/models/teclado.glb",
+    hasGlbModel: true,
+    accentColor: "#c42b2b",
     specs: {
-      material: "Chasis de acero y paneles de nogal",
+      material: "Chasis de acero rojo y paneles de control",
       origin: "EE. UU.",
       weight: "9.2 kg",
-      highlight: "8 voces polifónicas y secuenciador por pasos",
+      highlight: "61 teclas · Panel rojo · Pantalla OLED · Drawbars",
     },
   },
   {
@@ -105,17 +109,18 @@ export const INSTRUMENTS: Instrument[] = [
     price: 2680,
     stock: 3,
     shortDescription:
-      "88 teclas con acción de martillo graduada y librería de pianos acústicos.",
+      "Piano de cola negro ébano con 88 teclas, tapa abierta y herrajes dorados.",
     description:
-      "Pensado para pianistas exigentes que necesitan respuesta orgánica de teclado acústico en un formato portátil. Incluye modelado de resonancia simpática, efectos dedicados y salidas balanceadas de estudio.",
+      "Piano de escenario con acabado ébano brillo, 88 teclas (52 blancas y 36 negras), tapa abierta con soporte, arpa interna visible, cuerdas de piano, caja de resonancia de abeto y patas con ruedas doradas. Ideal para escenario y estudio.",
     imageUrl: "/images/piano_escenario.jpg",
-    modelUrl: "/models/piano-grand-88.glb",
-    accentColor: "#ef4444",
+    modelUrl: "/models/piano_escenario.glb",
+    hasGlbModel: true,
+    accentColor: "#0a0a0c",
     specs: {
-      material: "Aluminio anodizado y madera",
-      origin: "Suecia",
+      material: "Ébano, caoba y abeto",
+      origin: "EE. UU.",
       weight: "15.4 kg",
-      highlight: "Teclado Kawai Hammer Action de 88 teclas",
+      highlight: "88 teclas · Tapa abierta · Herrajes dorados",
     },
   },
   {

@@ -44,7 +44,9 @@ export default async function InstrumentDetailPage({
         <div className="lg:col-span-7">
           <InstrumentViewerClient
             name={instrument.name}
-            imageUrl={instrument.imageUrl}
+            category={instrument.category}
+            modelUrl={instrument.modelUrl}
+            hasGlbModel={instrument.hasGlbModel}
             accentColor={instrument.accentColor}
           />
         </div>

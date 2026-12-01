@@ -1,10 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { InstrumentCategory } from "@/types/instrument";
 
 interface InstrumentViewerClientProps {
   name: string;
-  imageUrl: string;
+  category: InstrumentCategory;
+  modelUrl: string;
+  hasGlbModel?: boolean;
   accentColor: string;
 }
 

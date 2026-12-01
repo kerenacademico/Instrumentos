@@ -204,7 +204,7 @@ export function SoundPreviewButton({
     <button
       type="button"
       onClick={handlePlay}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-xs font-semibold text-amber-300 backdrop-blur-md transition hover:border-amber-400/60 hover:bg-black/60 hover:text-amber-200 ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[6px] border border-[#c0c0c0]/60 bg-[#fafafa] px-3.5 py-3 text-xs font-sans font-medium text-[#0e0e0e] transition hover:border-[#f04e23] hover:bg-[#fafafa]/90 ${className}`}
     >
       <svg
         className="h-4 w-4 shrink-0"
