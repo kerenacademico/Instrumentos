@@ -7,6 +7,8 @@ interface InstrumentViewerClientProps {
   name: string;
   category: InstrumentCategory;
   modelUrl: string;
+  imageUrl?: string;
+  backImageUrl?: string;
   hasGlbModel?: boolean;
   accentColor: string;
 }
@@ -20,7 +22,7 @@ const InstrumentViewer3D = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex h-[420px] w-full items-center justify-center rounded-2xl border border-white/15 bg-slate-900/45 text-sm text-slate-300 shadow-2xl shadow-black/40 backdrop-blur-xl sm:h-[500px]">
-        Cargando visor 3D interactivo...
+        Cargando visor interactivo...
       </div>
     ),
   }

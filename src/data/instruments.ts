@@ -20,9 +20,10 @@ export const INSTRUMENTS: Instrument[] = [
       "Guitarra eléctrica de aliso con tres pastillas single-coil de timbre cristalino.",
     description:
       "Construida con cuerpo de aliso seleccionado y mástil de arce en perfil C moderno. Sus tres pastillas single-coil bobinadas a mano entregan agudos definidos, medios equilibrados y gran versatilidad para rock, blues y funk.",
-    imageUrl: "/images/guitarra.jpg",
+    imageUrl: "/images/guitarra_Stratocaster_frente.jpg",
+    backImageUrl: "/images/guitarra_Stratocaster_atras.jpg",
     modelUrl: "/models/guitarra.glb",
-    hasGlbModel: true,
+    hasGlbModel: false,
     accentColor: "#d97706",
     specs: {
       material: "Aliso y arce tostado",
@@ -43,10 +44,11 @@ export const INSTRUMENTS: Instrument[] = [
       "Cuerpo sólido de caoba con acabado ébano brillante y humbuckers de alta ganancia.",
     description:
       "Sustain profundo y ataque contundente gracias a su construcción en caoba maciza con mástil encolado. Equipada con pastillas humbucker de alnico para tonos cálidos en limpio y saturación rica en overdrive. Acabado ébano brillo con incrustaciones trapezoides y herrajes niquelados.",
-    imageUrl: "/images/guitarra_gibson.jpg",
+    imageUrl: "/images/guitarra_Les_frente.png",
+    backImageUrl: "/images/guitarra_Les_atras.jpg",
     modelUrl: "/models/guitarra-gibson.glb",
-    hasGlbModel: true,
-    accentColor: "#0a0a0c",
+    hasGlbModel: false,
+    accentColor: "#e11d48",
     specs: {
       material: "Caoba y diapasón de palorrosa",
       origin: "EE. UU.",
@@ -66,10 +68,11 @@ export const INSTRUMENTS: Instrument[] = [
       "Bajo eléctrico de 4 cuerdas con acabado Midnight Wine y doble pastilla single-coil.",
     description:
       "Diseñado para ofrecer articulación rápida y graves sólidos en cualquier mezcla. Su mástil delgado facilita el slap y las líneas melódicas rápidas, mientras el circuito pasivo permite mezclar ambas pastillas con precisión. Acabado Midnight Wine brillante con golpeador blanco y diapasón de palorrosa con incrustaciones de puntos.",
-    imageUrl: "/images/bajo.jpg",
+    imageUrl: "/images/bajo_frente.png",
+    backImageUrl: "/images/bajo_atras.jpg",
     modelUrl: "/models/bajo.glb",
-    hasGlbModel: true,
-    accentColor: "#4a1a1a",
+    hasGlbModel: false,
+    accentColor: "#6366f1",
     specs: {
       material: "Alder y arce",
       origin: "México",
@@ -89,10 +92,11 @@ export const INSTRUMENTS: Instrument[] = [
       "Sintetizador polifónico de 61 teclas con chasis rojo y panel de control completo.",
     description:
       "Motor híbrido con osciladores de alta estabilidad, filtro paso-bajo resonante y matriz de modulación directa en panel. Chasis rojo brillante con panel de control oscuro, 61 teclas (blancas y negras), drawbars, perillas, botones y pantalla OLED. Ideal para diseño sonoro en estudio y ejecución expresiva en directo con aftertouch.",
-    imageUrl: "/images/teclado.jpg",
+    imageUrl: "/images/teclado_frente.png",
+    backImageUrl: "/images/teclado_atras.jpg",
     modelUrl: "/models/teclado.glb",
-    hasGlbModel: true,
-    accentColor: "#c42b2b",
+    hasGlbModel: false,
+    accentColor: "#22d3ee",
     specs: {
       material: "Chasis de acero rojo y paneles de control",
       origin: "EE. UU.",
@@ -112,10 +116,11 @@ export const INSTRUMENTS: Instrument[] = [
       "Piano de cola negro ébano con 88 teclas, tapa abierta y herrajes dorados.",
     description:
       "Piano de escenario con acabado ébano brillo, 88 teclas (52 blancas y 36 negras), tapa abierta con soporte, arpa interna visible, cuerdas de piano, caja de resonancia de abeto y patas con ruedas doradas. Ideal para escenario y estudio.",
-    imageUrl: "/images/piano_escenario.jpg",
+    imageUrl: "/images/piano_escenario_frente.png",
+    backImageUrl: "/images/piano_escenario_atras.jpg",
     modelUrl: "/models/piano_escenario.glb",
-    hasGlbModel: true,
-    accentColor: "#0a0a0c",
+    hasGlbModel: false,
+    accentColor: "#fbbf24",
     specs: {
       material: "Ébano, caoba y abeto",
       origin: "EE. UU.",
@@ -135,8 +140,10 @@ export const INSTRUMENTS: Instrument[] = [
       "Batería acústica de 5 piezas en arce norteamericano con herrajes cromados.",
     description:
       "Cascos de arce de 6 capas que entregan proyección cálida, ataque equilibrado y afinación estable tanto en vivo como en grabación. Incluye bombo de 22\", caja de 14\", dos toms aéreos y tom de piso.",
-    imageUrl: "/images/percusion.jpg",
+    imageUrl: "/images/percusion_frente.jpg",
+    backImageUrl: "/images/percusion_atras.jpg",
     modelUrl: "/models/bateria-maple-fusion.glb",
+    hasGlbModel: false,
     accentColor: "#10b981",
     specs: {
       material: "Arce de 6 capas",

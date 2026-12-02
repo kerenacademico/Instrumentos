@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/AddToCartButton";
+import { DualPhotoSwitcher } from "@/components/DualPhotoSwitcher";
 import { InstrumentViewerClient } from "@/components/InstrumentViewerClient";
 import { SoundPreviewButton } from "@/components/SoundPreviewButton";
 import {
@@ -46,9 +47,18 @@ export default async function InstrumentDetailPage({
             name={instrument.name}
             category={instrument.category}
             modelUrl={instrument.modelUrl}
+            imageUrl={instrument.imageUrl}
+            backImageUrl={instrument.backImageUrl}
             hasGlbModel={instrument.hasGlbModel}
             accentColor={instrument.accentColor}
           />
+          {instrument.backImageUrl && (
+            <DualPhotoSwitcher
+              name={instrument.name}
+              frontUrl={instrument.imageUrl}
+              backUrl={instrument.backImageUrl}
+            />
+          )}
         </div>
 
         {/* Ficha técnica y compra en Glassmorphism */}

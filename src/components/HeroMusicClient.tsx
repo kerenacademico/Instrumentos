@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 
 const HeroMusicScene = dynamic(
@@ -18,14 +18,30 @@ const HeroMusicScene = dynamic(
 
 export function HeroMusicClient() {
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(true);
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsVisible(entry.isIntersecting);
+      },
+      { rootMargin: "120px 0px", threshold: 0.01 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
       if (!wrapperRef.current) return;
       const threshold = Math.max(1, window.innerHeight * 0.7);
       const progress = Math.min(1, Math.max(0, window.scrollY / threshold));
-      wrapperRef.current.style.opacity = String(1 - progress * 0.85);
-      wrapperRef.current.style.transform = `translateY(${-progress * 36}px) scale(${1 - progress * 0.06})`;
+      wrapperRef.current.style.opacity = String(1 - progress * 0.92);
+      wrapperRef.current.style.transform = `translateY(${-progress * 44}px) scale(${1 - progress * 0.06})`;
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -38,7 +54,7 @@ export function HeroMusicClient() {
       ref={wrapperRef}
       className="flex w-full justify-center will-change-transform"
     >
-      <HeroMusicScene />
+      <HeroMusicScene isVisible={isVisible} />
     </div>
   );
 }

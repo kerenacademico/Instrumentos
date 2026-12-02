@@ -14,35 +14,45 @@ interface InstrumentCardProps {
 
 export function InstrumentCard({ instrument }: InstrumentCardProps) {
   const [imageError, setImageError] = useState(false);
+  const [showBack, setShowBack] = useState(false);
+
+  const activeImageUrl =
+    showBack && instrument.backImageUrl
+      ? instrument.backImageUrl
+      : instrument.imageUrl;
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-black/45 shadow-2xl shadow-black/45 backdrop-blur-xl transition duration-300 hover:border-amber-400/35 hover:bg-black/55">
-      {/* Imagen real del producto */}
-      <Link
-        href={`/instruments/${instrument.slug}`}
-        className="relative flex h-52 w-full items-center justify-center overflow-hidden border-b border-white/10 bg-slate-950/70"
-      >
-        {!imageError ? (
-          <Image
-            src={instrument.imageUrl}
-            alt={`${instrument.brand} ${instrument.name}`}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            onError={() => setImageError(true)}
-            className="object-cover transition duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <div
-            className="absolute inset-0 opacity-35"
-            style={{
-              background: `radial-gradient(circle at center, ${instrument.accentColor}, transparent 70%)`,
-            }}
-          />
-        )}
+      {/* Imagen real del producto con alternancia limpia frente/reverso si aplica */}
+      <div className="relative h-52 w-full overflow-hidden border-b border-white/10 bg-slate-950/70">
+        <Link
+          href={`/instruments/${instrument.slug}`}
+          className="relative flex h-full w-full items-center justify-center"
+        >
+          {!imageError ? (
+            <Image
+              src={activeImageUrl}
+              alt={`${instrument.brand} ${instrument.name}${
+                showBack ? " (vista trasera)" : " (vista frontal)"
+              }`}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              onError={() => setImageError(true)}
+              className="object-cover transition duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <div
+              className="absolute inset-0 opacity-35"
+              style={{
+                background: `radial-gradient(circle at center, ${instrument.accentColor}, transparent 70%)`,
+              }}
+            />
+          )}
+        </Link>
 
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
-        <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
           <span className="rounded-full border border-white/15 bg-black/65 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-200 backdrop-blur-md">
             {CATEGORY_LABELS[instrument.category]}
           </span>
@@ -50,7 +60,20 @@ export function InstrumentCard({ instrument }: InstrumentCardProps) {
             3D
           </span>
         </div>
-      </Link>
+
+        {instrument.backImageUrl && (
+          <button
+            type="button"
+            onClick={() => {
+              setImageError(false);
+              setShowBack((prev) => !prev);
+            }}
+            className="absolute right-3 bottom-3 z-10 rounded-lg border border-white/20 bg-slate-950/80 px-2.5 py-1 text-[11px] font-semibold text-amber-200 backdrop-blur-md transition hover:border-amber-400/60 hover:text-amber-100"
+          >
+            {showBack ? "Ver frente" : "Ver reverso"}
+          </button>
+        )}
+      </div>
 
       {/* Información */}
       <div className="flex flex-1 flex-col p-5">

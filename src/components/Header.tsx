@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 
-type DialSection = "inicio" | "catalogo" | "carrito";
+type DialSection = "inicio" | "escenarios" | "catalogo" | "carrito";
 
 const TICK_ANGLES = Array.from({ length: 12 }, (_, i) => i * 30);
 
@@ -34,17 +34,32 @@ export function Header() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const [scrolledToCatalog, setScrolledToCatalog] = useState(false);
+  const [scrollSection, setScrollSection] = useState<"inicio" | "escenarios" | "catalogo">("inicio");
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
-      const inCatalog =
-        pathname === "/" && window.scrollY > window.innerHeight * 0.45;
-      setScrolledToCatalog(inCatalog);
+      if (pathname !== "/") return;
+
+      const catalogEl = document.getElementById("catalogo");
+      const scenariosEl = document.getElementById("escenarios");
+      const anchor = window.innerHeight * 0.45;
+
+      if (catalogEl && catalogEl.getBoundingClientRect().top <= anchor) {
+        setScrollSection("catalogo");
+        return;
+      }
+
+      if (scenariosEl && scenariosEl.getBoundingClientRect().top <= anchor) {
+        setScrollSection("escenarios");
+        return;
+      }
+
+      setScrollSection("inicio");
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, [pathname]);
 
@@ -78,13 +93,14 @@ export function Header() {
   const activeSection: DialSection = useMemo(() => {
     if (isCartOpen) return "carrito";
     if (pathname.startsWith("/instruments")) return "catalogo";
-    if (pathname === "/" && scrolledToCatalog) return "catalogo";
+    if (pathname === "/") return scrollSection;
     return "inicio";
-  }, [isCartOpen, pathname, scrolledToCatalog]);
+  }, [isCartOpen, pathname, scrollSection]);
 
   const dialAngle = useMemo(() => {
-    let base = -45;
-    if (activeSection === "catalogo") base = 45;
+    let base = -55;
+    if (activeSection === "escenarios") base = 0;
+    if (activeSection === "catalogo") base = 55;
     if (activeSection === "carrito") base = 135;
     if (menuOpen) base += 24;
     if (isHovered) base += 18;
@@ -214,7 +230,29 @@ export function Header() {
           </li>
 
           <li
-            style={{ transitionDelay: menuOpen ? "90ms" : "0ms" }}
+            style={{ transitionDelay: menuOpen ? "80ms" : "0ms" }}
+            className={`transition-all duration-300 ${
+              menuOpen
+                ? "translate-y-0 opacity-100"
+                : "-translate-y-1.5 opacity-0"
+            }`}
+          >
+            <Link
+              href="/#escenarios"
+              onClick={() => setMenuOpen(false)}
+              className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                activeSection === "escenarios"
+                  ? "bg-white/10 text-white"
+                  : "text-slate-300 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <span>Escenarios 3D</span>
+              {activeSection === "escenarios" && <MicroEqualizer />}
+            </Link>
+          </li>
+
+          <li
+            style={{ transitionDelay: menuOpen ? "120ms" : "0ms" }}
             className={`transition-all duration-300 ${
               menuOpen
                 ? "translate-y-0 opacity-100"
@@ -230,13 +268,13 @@ export function Header() {
                   : "text-slate-300 hover:bg-white/5 hover:text-white"
               }`}
             >
-              <span>Catálogo</span>
+              <span>The Collection</span>
               {activeSection === "catalogo" && <MicroEqualizer />}
             </Link>
           </li>
 
           <li
-            style={{ transitionDelay: menuOpen ? "140ms" : "0ms" }}
+            style={{ transitionDelay: menuOpen ? "160ms" : "0ms" }}
             className={`transition-all duration-300 ${
               menuOpen
                 ? "translate-y-0 opacity-100"

@@ -15,6 +15,7 @@ export interface Instrument {
   shortDescription: string;
   description: string;
   imageUrl: string;
+  backImageUrl?: string;
   modelUrl: string;
   hasGlbModel?: boolean;
   accentColor: string;

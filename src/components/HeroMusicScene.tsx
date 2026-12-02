@@ -360,11 +360,12 @@ function MusicalEmblem() {
   );
 }
 
-export function HeroMusicScene() {
+export function HeroMusicScene({ isVisible = true }: { isVisible?: boolean }) {
   return (
     <div className="relative h-[340px] w-full max-w-4xl sm:h-[430px]">
       <Canvas
         dpr={[1, 2]}
+        frameloop={isVisible ? "always" : "never"}
         gl={{ alpha: true, antialias: true }}
         camera={{ position: [0, 0, 5.6], fov: 44 }}
         aria-label="Emblema musical 3D animado de Sonora Studio"
