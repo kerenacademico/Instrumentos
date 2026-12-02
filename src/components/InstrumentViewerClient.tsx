@@ -5,10 +5,13 @@ import { InstrumentCategory } from "@/types/instrument";
 
 interface InstrumentViewerClientProps {
   name: string;
+  brand?: string;
   category: InstrumentCategory;
   modelUrl: string;
   imageUrl?: string;
   backImageUrl?: string;
+  hasPhotoAsset?: boolean;
+  highlight?: string;
   hasGlbModel?: boolean;
   accentColor: string;
 }

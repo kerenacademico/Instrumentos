@@ -5,7 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 
-type DialSection = "inicio" | "escenarios" | "catalogo" | "carrito";
+type DialSection =
+  | "inicio"
+  | "instrumentos"
+  | "bafles"
+  | "accesorios"
+  | "coleccion"
+  | "carrito";
 
 const TICK_ANGLES = Array.from({ length: 12 }, (_, i) => i * 30);
 
@@ -34,24 +40,38 @@ export function Header() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const [scrollSection, setScrollSection] = useState<"inicio" | "escenarios" | "catalogo">("inicio");
+  const [scrollSection, setScrollSection] = useState<
+    "inicio" | "instrumentos" | "bafles" | "accesorios" | "coleccion"
+  >("inicio");
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
       if (pathname !== "/") return;
 
-      const catalogEl = document.getElementById("catalogo");
-      const scenariosEl = document.getElementById("escenarios");
+      const coleccionEl = document.getElementById("coleccion");
+      const accesoriosEl = document.getElementById("accesorios");
+      const baflesEl = document.getElementById("bafles");
+      const instrumentosEl = document.getElementById("instrumentos");
       const anchor = window.innerHeight * 0.45;
 
-      if (catalogEl && catalogEl.getBoundingClientRect().top <= anchor) {
-        setScrollSection("catalogo");
+      if (coleccionEl && coleccionEl.getBoundingClientRect().top <= anchor) {
+        setScrollSection("coleccion");
         return;
       }
-
-      if (scenariosEl && scenariosEl.getBoundingClientRect().top <= anchor) {
-        setScrollSection("escenarios");
+      if (accesoriosEl && accesoriosEl.getBoundingClientRect().top <= anchor) {
+        setScrollSection("accesorios");
+        return;
+      }
+      if (baflesEl && baflesEl.getBoundingClientRect().top <= anchor) {
+        setScrollSection("bafles");
+        return;
+      }
+      if (
+        instrumentosEl &&
+        instrumentosEl.getBoundingClientRect().top <= anchor
+      ) {
+        setScrollSection("instrumentos");
         return;
       }
 
@@ -92,15 +112,17 @@ export function Header() {
 
   const activeSection: DialSection = useMemo(() => {
     if (isCartOpen) return "carrito";
-    if (pathname.startsWith("/instruments")) return "catalogo";
+    if (pathname.startsWith("/instruments")) return "coleccion";
     if (pathname === "/") return scrollSection;
     return "inicio";
   }, [isCartOpen, pathname, scrollSection]);
 
   const dialAngle = useMemo(() => {
-    let base = -55;
-    if (activeSection === "escenarios") base = 0;
-    if (activeSection === "catalogo") base = 55;
+    let base = -65;
+    if (activeSection === "instrumentos") base = -25;
+    if (activeSection === "bafles") base = 15;
+    if (activeSection === "accesorios") base = 55;
+    if (activeSection === "coleccion") base = 95;
     if (activeSection === "carrito") base = 135;
     if (menuOpen) base += 24;
     if (isHovered) base += 18;
@@ -112,7 +134,6 @@ export function Header() {
       ref={containerRef}
       className="fixed top-4 right-4 z-40 flex flex-col items-end gap-2.5 sm:top-6 sm:right-6"
     >
-      {/* Fila compacta: acceso directo al Carrito + Dial Giratorio de Estudio */}
       <nav
         aria-label="Navegación principal"
         className="flex items-center gap-2.5"
@@ -145,7 +166,6 @@ export function Header() {
           </span>
         </button>
 
-        {/* Perilla / Dial Giratorio de Estudio */}
         <button
           type="button"
           onClick={() => setMenuOpen((prev) => !prev)}
@@ -156,7 +176,6 @@ export function Header() {
           aria-label="Abrir dial de navegación"
           className="group relative flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-slate-950/75 shadow-2xl shadow-black/50 backdrop-blur-xl transition hover:border-white/30"
         >
-          {/* Marcas radiales finas alrededor del dial */}
           {TICK_ANGLES.map((angle) => {
             const isCardinal = angle % 90 === 45 || angle === 0;
             return (
@@ -177,7 +196,6 @@ export function Header() {
             );
           })}
 
-          {/* Cuerpo interno giratorio de la perilla + muesca indicadora */}
           <span
             style={{ transform: `rotate(${dialAngle}deg)` }}
             className="relative flex h-8 w-8 items-start justify-center rounded-full border border-white/20 bg-slate-900/90 shadow-inner transition-transform duration-300 ease-out"
@@ -187,11 +205,10 @@ export function Header() {
         </button>
       </nav>
 
-      {/* Menú desplegable del Dial con indicador micro-ecualizador */}
       <div
         id="studio-floating-menu"
         aria-hidden={!menuOpen}
-        className={`w-60 origin-top-right rounded-2xl border border-white/15 bg-slate-950/85 p-3 shadow-2xl shadow-black/65 backdrop-blur-2xl transition-all duration-200 ${
+        className={`w-64 origin-top-right rounded-2xl border border-white/15 bg-slate-950/85 p-3 shadow-2xl shadow-black/65 backdrop-blur-2xl transition-all duration-200 ${
           menuOpen
             ? "pointer-events-auto scale-100 opacity-100"
             : "pointer-events-none scale-95 opacity-0"
@@ -207,18 +224,11 @@ export function Header() {
         </div>
 
         <ul className="space-y-1">
-          <li
-            style={{ transitionDelay: menuOpen ? "40ms" : "0ms" }}
-            className={`transition-all duration-300 ${
-              menuOpen
-                ? "translate-y-0 opacity-100"
-                : "-translate-y-1.5 opacity-0"
-            }`}
-          >
+          <li>
             <Link
               href="/"
               onClick={() => setMenuOpen(false)}
-              className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+              className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition ${
                 activeSection === "inicio"
                   ? "bg-white/10 text-white"
                   : "text-slate-300 hover:bg-white/5 hover:text-white"
@@ -229,65 +239,74 @@ export function Header() {
             </Link>
           </li>
 
-          <li
-            style={{ transitionDelay: menuOpen ? "80ms" : "0ms" }}
-            className={`transition-all duration-300 ${
-              menuOpen
-                ? "translate-y-0 opacity-100"
-                : "-translate-y-1.5 opacity-0"
-            }`}
-          >
+          <li>
             <Link
-              href="/#escenarios"
+              href="/#instrumentos"
               onClick={() => setMenuOpen(false)}
-              className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                activeSection === "escenarios"
+              className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition ${
+                activeSection === "instrumentos"
                   ? "bg-white/10 text-white"
                   : "text-slate-300 hover:bg-white/5 hover:text-white"
               }`}
             >
-              <span>Escenarios 3D</span>
-              {activeSection === "escenarios" && <MicroEqualizer />}
+              <span>Instrumentos 2.5D</span>
+              {activeSection === "instrumentos" && <MicroEqualizer />}
             </Link>
           </li>
 
-          <li
-            style={{ transitionDelay: menuOpen ? "120ms" : "0ms" }}
-            className={`transition-all duration-300 ${
-              menuOpen
-                ? "translate-y-0 opacity-100"
-                : "-translate-y-1.5 opacity-0"
-            }`}
-          >
+          <li>
             <Link
-              href="/#catalogo"
+              href="/#bafles"
               onClick={() => setMenuOpen(false)}
-              className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                activeSection === "catalogo"
+              className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition ${
+                activeSection === "bafles"
                   ? "bg-white/10 text-white"
                   : "text-slate-300 hover:bg-white/5 hover:text-white"
               }`}
             >
-              <span>The Collection</span>
-              {activeSection === "catalogo" && <MicroEqualizer />}
+              <span>Equipos de Sonido / Bafles</span>
+              {activeSection === "bafles" && <MicroEqualizer />}
             </Link>
           </li>
 
-          <li
-            style={{ transitionDelay: menuOpen ? "160ms" : "0ms" }}
-            className={`transition-all duration-300 ${
-              menuOpen
-                ? "translate-y-0 opacity-100"
-                : "-translate-y-1.5 opacity-0"
-            }`}
-          >
+          <li>
+            <Link
+              href="/#accesorios"
+              onClick={() => setMenuOpen(false)}
+              className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition ${
+                activeSection === "accesorios"
+                  ? "bg-white/10 text-white"
+                  : "text-slate-300 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <span>Micrófonos y Cables</span>
+              {activeSection === "accesorios" && <MicroEqualizer />}
+            </Link>
+          </li>
+
+          <li>
+            <Link
+              href="/#coleccion"
+              onClick={() => setMenuOpen(false)}
+              className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition ${
+                activeSection === "coleccion"
+                  ? "bg-white/10 text-white"
+                  : "text-slate-300 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <span>Índice Rápido</span>
+              {activeSection === "coleccion" && <MicroEqualizer />}
+            </Link>
+          </li>
+
+          <li>
             <button
               type="button"
               onClick={() => {
                 setMenuOpen(false);
                 openCart();
               }}
-              className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-medium transition ${
+              className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition ${
                 activeSection === "carrito"
                   ? "bg-white/10 text-white"
                   : "text-slate-300 hover:bg-white/5 hover:text-white"

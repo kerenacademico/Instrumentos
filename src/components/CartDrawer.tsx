@@ -3,7 +3,33 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { ACCESSORY_LABELS } from "@/data/accessories";
 import { CATEGORY_LABELS, formatPrice } from "@/data/instruments";
+import { ProductCategory } from "@/types/instrument";
+
+function getCategoryLabel(category: ProductCategory): string {
+  if (category === "bafles") return "Equipos de Sonido";
+  if (
+    category === "microfonos" ||
+    category === "cables" ||
+    category === "repuestos"
+  ) {
+    return ACCESSORY_LABELS[category];
+  }
+  return CATEGORY_LABELS[category];
+}
+
+function getItemHref(category: ProductCategory, slug: string): string {
+  if (category === "bafles") return "/#bafles";
+  if (
+    category === "microfonos" ||
+    category === "cables" ||
+    category === "repuestos"
+  ) {
+    return "/#accesorios";
+  }
+  return `/instruments/${slug}`;
+}
 
 export function CartDrawer() {
   const {
@@ -81,8 +107,8 @@ export function CartDrawer() {
             </h2>
             <p className="text-xs text-slate-300">
               {totalItems === 1
-                ? "1 instrumento seleccionado"
-                : `${totalItems} instrumentos seleccionados`}
+                ? "1 artículo seleccionado"
+                : `${totalItems} artículos seleccionados`}
             </p>
           </div>
           <button
@@ -117,8 +143,8 @@ export function CartDrawer() {
                 Tu carrito está vacío
               </p>
               <p className="mt-1 max-w-xs text-xs text-slate-300">
-                Explora nuestro catálogo de guitarras, bajos, teclados y
-                percusión para añadir instrumentos.
+                Explora instrumentos, bafles o accesorios para añadir artículos
+                al carrito.
               </p>
             </div>
           ) : (
@@ -131,10 +157,10 @@ export function CartDrawer() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
-                        {CATEGORY_LABELS[instrument.category]}
+                        {getCategoryLabel(instrument.category)}
                       </span>
                       <Link
-                        href={`/instruments/${instrument.slug}`}
+                        href={getItemHref(instrument.category, instrument.slug)}
                         onClick={closeCart}
                         className="mt-0.5 block truncate text-sm font-semibold text-white hover:text-amber-300"
                       >

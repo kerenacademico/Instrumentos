@@ -842,6 +842,10 @@ export function VolumetricInstrument({
       return <Keyboard3D accentColor={accentColor} />;
     case "percusion":
       return <Percussion3D accentColor={accentColor} />;
+    case "vientos":
+    case "cuerdas":
+    default:
+      return <Guitar3D accentColor={accentColor} />;
   }
 }
 

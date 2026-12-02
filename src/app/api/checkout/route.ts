@@ -1,11 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ACCESSORIES } from "@/data/accessories";
 import { INSTRUMENTS } from "@/data/instruments";
+import { SOUND_SYSTEMS } from "@/data/soundSystems";
 import { getStripeClient } from "@/lib/stripe";
+import { CartProduct } from "@/types/instrument";
 
 interface CheckoutItemInput {
   id: string;
   quantity: number;
 }
+
+const SERVER_CATALOG: CartProduct[] = [
+  ...INSTRUMENTS,
+  ...SOUND_SYSTEMS,
+  ...ACCESSORIES,
+];
 
 export async function POST(request: NextRequest) {
   try {
@@ -47,16 +56,16 @@ export async function POST(request: NextRequest) {
         item.quantity <= 0
       ) {
         return NextResponse.json(
-          { error: "Cantidad o identificador de instrumento inválido." },
+          { error: "Cantidad o identificador de producto inválido." },
           { status: 400 }
         );
       }
 
       // Validar existencia, stock y precio real únicamente desde el servidor
-      const catalogItem = INSTRUMENTS.find((inst) => inst.id === item.id);
+      const catalogItem = SERVER_CATALOG.find((entry) => entry.id === item.id);
       if (!catalogItem) {
         return NextResponse.json(
-          { error: `El instrumento "${item.id}" no existe en el catálogo.` },
+          { error: `El producto "${item.id}" no existe en el catálogo.` },
           { status: 400 }
         );
       }

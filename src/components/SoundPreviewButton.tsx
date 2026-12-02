@@ -114,6 +114,100 @@ function playCategorySynth(
     return;
   }
 
+  if (category === "vientos") {
+    // Trompeta Bb expresiva (fanfarria breve F4 -> A4 -> C5 con brillo metálico y vibrato)
+    const notes = [
+      { freq: 349.23, offset: 0, dur: 0.28 },
+      { freq: 440.0, offset: 0.25, dur: 0.28 },
+      { freq: 523.25, offset: 0.5, dur: 0.52 },
+    ];
+    notes.forEach(({ freq, offset, dur }) => {
+      const start = now + offset;
+      const osc = ctx.createOscillator();
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, start);
+
+      lfo.type = "sine";
+      lfo.frequency.setValueAtTime(5.5, start);
+      lfoGain.gain.setValueAtTime(4.5, start);
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1400, start);
+      filter.frequency.exponentialRampToValueAtTime(2400, start + 0.12);
+      filter.Q.setValueAtTime(1.4, start);
+
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.22, start + 0.045);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      lfo.start(start);
+      osc.start(start);
+      lfo.stop(start + dur + 0.05);
+      osc.stop(start + dur + 0.05);
+    });
+    return;
+  }
+
+  if (category === "cuerdas") {
+    // Violín acústico con ataque de arco sostenido y vibrato cálido (G4 -> D5)
+    const notes = [
+      { freq: 392.0, offset: 0, dur: 0.52 },
+      { freq: 587.33, offset: 0.42, dur: 0.62 },
+    ];
+    notes.forEach(({ freq, offset, dur }) => {
+      const start = now + offset;
+      const osc = ctx.createOscillator();
+      const harmonic = ctx.createOscillator();
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, start);
+      harmonic.type = "triangle";
+      harmonic.frequency.setValueAtTime(freq * 2, start);
+
+      lfo.type = "sine";
+      lfo.frequency.setValueAtTime(5.8, start);
+      lfoGain.gain.setValueAtTime(3.2, start);
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1850, start);
+      filter.Q.setValueAtTime(1.2, start);
+
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.14, start + 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+      osc.connect(filter);
+      harmonic.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      lfo.start(start);
+      osc.start(start);
+      harmonic.start(start);
+      lfo.stop(start + dur + 0.05);
+      osc.stop(start + dur + 0.05);
+      harmonic.stop(start + dur + 0.05);
+    });
+    return;
+  }
+
   // Percusión: bombo + caja sintetizada
   const kickOsc = ctx.createOscillator();
   const kickGain = ctx.createGain();
@@ -127,7 +221,6 @@ function playCategorySynth(
   kickOsc.start(now);
   kickOsc.stop(now + 0.35);
 
-  // Caja en t + 0.25s usando ruido blanco filtrado
   const bufferSize = Math.floor(ctx.sampleRate * 0.2);
   const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
   const output = noiseBuffer.getChannelData(0);

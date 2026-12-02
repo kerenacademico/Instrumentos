@@ -1,10 +1,10 @@
 "use client";
 
 import { useCart } from "@/context/CartContext";
-import { Instrument } from "@/types/instrument";
+import { CartProduct } from "@/types/instrument";
 
 interface AddToCartButtonProps {
-  instrument: Instrument;
+  instrument: CartProduct;
   className?: string;
 }
 

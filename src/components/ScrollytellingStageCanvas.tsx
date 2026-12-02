@@ -26,7 +26,7 @@ interface ScrollytellingStageCanvasProps {
   stages: ResolvedShowcaseStage[];
   scrollStateRef: React.RefObject<ScrollStageState>;
   plateControlRefs: React.RefObject<DualFaceControlState[]>;
-  onPlateSideFlip?: (stageIndex: number, nextSide: "front" | "back") => void;
+  onPlateSideFlip?: (stageId: string, nextSide: "front" | "back") => void;
   isVisible: boolean;
 }
 
@@ -52,7 +52,7 @@ function ScrollytellingWorld({
   stages: ResolvedShowcaseStage[];
   scrollStateRef: React.RefObject<ScrollStageState>;
   plateControlRefs: React.RefObject<DualFaceControlState[]>;
-  onPlateSideFlip?: (stageIndex: number, nextSide: "front" | "back") => void;
+  onPlateSideFlip?: (stageId: string, nextSide: "front" | "back") => void;
 }) {
   const rigRef = useRef<THREE.Group>(null);
   const instrumentGroupRefs = useRef<(THREE.Group | null)[]>([]);
@@ -74,7 +74,7 @@ function ScrollytellingWorld({
   const targetCamPos = useMemo(() => new THREE.Vector3(), []);
   const targetCamLook = useMemo(() => new THREE.Vector3(), []);
 
-  // Refs estables individuales por escenario para pasar a cada DualFacePlate3D
+  // Refs estables por escenario filtrado
   const stagePlateRefArray = useMemo<
     React.RefObject<DualFaceControlState>[]
   >(() => {
@@ -153,7 +153,7 @@ function ScrollytellingWorld({
     const t = clockRef.current;
 
     const rawContinuous = scrollStateRef.current?.continuousIndex ?? 0;
-    const maxIndex = stages.length - 1;
+    const maxIndex = Math.max(0, stages.length - 1);
     const clamped = Math.min(maxIndex, Math.max(0, rawContinuous));
     const idxA = Math.floor(clamped);
     const idxB = Math.min(maxIndex, idxA + 1);
@@ -167,7 +167,11 @@ function ScrollytellingWorld({
     const lerpAlpha = 1 - Math.exp(-6.5 * dt);
     const isDesktop = state.size.width >= 1024;
 
-    const pulseWeight = Math.max(0, 1 - Math.abs(clamped - maxIndex));
+    const pulseIdx = stages.findIndex(
+      (s) => s.motionPreset === "rhythmic-pulse"
+    );
+    const pulseWeight =
+      pulseIdx >= 0 ? Math.max(0, 1 - Math.abs(clamped - pulseIdx)) : 0;
     const beatEnvelope =
       Math.pow(Math.max(0, Math.sin(t * 3.4)), 6) * pulseWeight;
 
@@ -339,8 +343,16 @@ function ScrollytellingWorld({
 
     // 3. Partículas atmosféricas adaptadas al escenario activo
     if (particlesMeshRef.current) {
-      const pianoWeight = Math.max(0, 1 - Math.abs(clamped - 3));
-      const synthWeight = Math.max(0, 1 - Math.abs(clamped - 4));
+      const pianoIdx = stages.findIndex(
+        (s) => s.motionPreset === "vertical-lift"
+      );
+      const synthIdx = stages.findIndex(
+        (s) => s.motionPreset === "depth-diagonal"
+      );
+      const pianoWeight =
+        pianoIdx >= 0 ? Math.max(0, 1 - Math.abs(clamped - pianoIdx)) : 0;
+      const synthWeight =
+        synthIdx >= 0 ? Math.max(0, 1 - Math.abs(clamped - synthIdx)) : 0;
 
       for (let i = 0; i < AMBIENT_PARTICLE_COUNT; i++) {
         const p = particles[i];
@@ -367,7 +379,7 @@ function ScrollytellingWorld({
       particlesMeshRef.current.instanceMatrix.needsUpdate = true;
     }
 
-    // 4. Dinámicas direccionales distintas y traslados por scroll en useFrame
+    // 4. Dinámicas direccionales distintas (incluyendo trompetas y violines) en useFrame
     const pointerX = state.pointer.x;
     const pointerY = state.pointer.y;
 
@@ -464,6 +476,28 @@ function ScrollytellingWorld({
           rotX = -stageBeat * 0.045 - pointerY * 0.05;
           break;
         }
+        case "brass-arc": {
+          // Arco ascendente diagonal para trompeta
+          motionX = Math.cos(t * 0.85) * 0.18;
+          motionY = Math.sin(t * 0.85) * 0.16 + 0.08;
+          motionZ = Math.sin(t * 0.85) * 0.12;
+          slideX = deltaIdx * -1.5;
+          slideY = deltaIdx * -1.5;
+          slideZ = -dist * 1.3;
+          rotZ = Math.sin(t * 0.85) * 0.07 + pointerX * 0.04;
+          break;
+        }
+        case "bow-glide": {
+          // Vaivén fluido en forma de ocho simulando fraseo de arco en violín
+          motionX = Math.sin(t * 0.8) * 0.22;
+          motionY = Math.sin(t * 1.6) * 0.08;
+          motionZ = Math.cos(t * 0.8) * 0.1;
+          slideX = deltaIdx * 1.6;
+          slideY = deltaIdx * -1.0;
+          slideZ = -dist * 1.25;
+          rotZ = Math.cos(t * 0.8) * 0.06;
+          break;
+        }
       }
 
       group.position.x = THREE.MathUtils.lerp(
@@ -539,7 +573,7 @@ function ScrollytellingWorld({
         color={initialStage?.rimLightColor ?? "#e11d48"}
       />
 
-      {/* Iluminación de entorno procedural local para reflejos PBR sin depender de red */}
+      {/* Iluminación de entorno procedural local para reflejos sutiles */}
       <SceneErrorBoundary fallback={null}>
         <Environment resolution={128}>
           <Lightformer
@@ -582,10 +616,15 @@ function ScrollytellingWorld({
             <DualFacePlate3D
               frontUrl={stage.instrument.imageUrl}
               backUrl={stage.instrument.backImageUrl}
-              accentHex={stage.keyLightColor}
-              maxSize={stage.hasDualFaceShowcase ? 2.15 : 2.02}
+              hasPhotoAsset={stage.instrument.hasPhotoAsset}
+              instrumentName={stage.instrument.name}
+              brand={stage.instrument.brand}
+              category={stage.instrument.category}
+              highlight={stage.instrument.specs.highlight}
+              accentHex={stage.instrument.accentColor}
+              maxSize={stage.hasDualFaceShowcase ? 2.34 : 2.2}
               plateControlRef={stagePlateRefArray[idx]}
-              onSideFlip={(nextSide) => onPlateSideFlip?.(idx, nextSide)}
+              onSideFlip={(nextSide) => onPlateSideFlip?.(stage.id, nextSide)}
             />
           </group>
         ))}

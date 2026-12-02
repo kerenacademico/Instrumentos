@@ -45,14 +45,17 @@ export default async function InstrumentDetailPage({
         <div className="lg:col-span-7">
           <InstrumentViewerClient
             name={instrument.name}
+            brand={instrument.brand}
             category={instrument.category}
             modelUrl={instrument.modelUrl}
             imageUrl={instrument.imageUrl}
             backImageUrl={instrument.backImageUrl}
+            hasPhotoAsset={instrument.hasPhotoAsset}
+            highlight={instrument.specs.highlight}
             hasGlbModel={instrument.hasGlbModel}
             accentColor={instrument.accentColor}
           />
-          {instrument.backImageUrl && (
+          {instrument.hasPhotoAsset !== false && instrument.backImageUrl && (
             <DualPhotoSwitcher
               name={instrument.name}
               frontUrl={instrument.imageUrl}

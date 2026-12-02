@@ -22,10 +22,13 @@ import { InstrumentCategory } from "@/types/instrument";
 
 interface InstrumentViewer3DProps {
   name: string;
+  brand?: string;
   category: InstrumentCategory;
   modelUrl: string;
   imageUrl?: string;
   backImageUrl?: string;
+  hasPhotoAsset?: boolean;
+  highlight?: string;
   hasGlbModel?: boolean;
   accentColor: string;
 }
@@ -70,10 +73,13 @@ function AnimatedInstrumentStage({
 
 export function InstrumentViewer3D({
   name,
+  brand,
   category,
   modelUrl,
   imageUrl,
   backImageUrl,
+  hasPhotoAsset,
+  highlight,
   hasGlbModel = false,
   accentColor,
 }: InstrumentViewer3DProps) {
@@ -199,6 +205,11 @@ export function InstrumentViewer3D({
           <DualFacePlate3D
             frontUrl={imageUrl}
             backUrl={backImageUrl}
+            hasPhotoAsset={hasPhotoAsset}
+            instrumentName={name}
+            brand={brand}
+            category={category}
+            highlight={highlight}
             accentHex={accentColor}
             maxSize={2.25}
             plateControlRef={plateControlRef}

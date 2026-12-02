@@ -5,6 +5,7 @@ import { ThreeEvent, useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { SceneErrorBoundary } from "@/components/three/InstrumentModelMesh";
+import { InstrumentCategory } from "@/types/instrument";
 
 export type DualFaceMode = "auto" | "front" | "back";
 
@@ -17,6 +18,11 @@ export interface DualFaceControlState {
 interface DualFacePlate3DProps {
   frontUrl: string;
   backUrl?: string;
+  hasPhotoAsset?: boolean;
+  instrumentName?: string;
+  brand?: string;
+  category?: InstrumentCategory;
+  highlight?: string;
   accentHex?: string;
   maxSize?: number;
   plateControlRef: React.RefObject<DualFaceControlState>;
@@ -30,12 +36,177 @@ function computePlateDimensions(
   const img = texture.image as { width?: number; height?: number } | undefined;
   const rawAspect =
     img?.width && img?.height ? img.width / img.height : 0.78;
-  const aspect = Math.min(1.75, Math.max(0.62, rawAspect));
+  const aspect = Math.min(1.72, Math.max(0.64, rawAspect));
 
   if (aspect >= 1) {
     return [maxSize, maxSize / aspect];
   }
   return [maxSize * aspect, maxSize];
+}
+
+// Máscara alfa determinista con esquinas redondeadas y difuminado perimetral suave
+// para evitar que fotos .jpg rectangulares se vean como recortes claros pegados.
+function createSoftEdgeAlphaMap(): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, size, size);
+
+  // Degradado suave hacia los bordes mediante capas concéntricas redondeadas
+  const steps = 14;
+  for (let i = 0; i < steps; i++) {
+    const t = i / (steps - 1);
+    const pad = 2 + (1 - t) * 16;
+    const radius = 26 - t * 6;
+    const lum = Math.round(t * 255);
+    ctx.fillStyle = `rgb(${lum},${lum},${lum})`;
+
+    const w = size - pad * 2;
+    const h = size - pad * 2;
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, w, h, radius);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function drawInstrumentSilhouette(
+  ctx: CanvasRenderingContext2D,
+  category: InstrumentCategory,
+  accent: string
+) {
+  ctx.save();
+  ctx.strokeStyle = accent;
+  ctx.fillStyle = `${accent}24`;
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  if (category === "vientos") {
+    // Silueta estilizada de trompeta
+    ctx.beginPath();
+    ctx.moveTo(135, 310);
+    ctx.lineTo(310, 310);
+    ctx.quadraticCurveTo(370, 310, 415, 255);
+    ctx.lineTo(415, 365);
+    ctx.quadraticCurveTo(370, 310, 310, 310);
+    ctx.moveTo(190, 290);
+    ctx.rect(225, 260, 56, 75);
+    ctx.moveTo(135, 298);
+    ctx.lineTo(135, 322);
+    ctx.stroke();
+    ctx.fill();
+  } else if (category === "cuerdas") {
+    // Silueta estilizada de violín
+    ctx.beginPath();
+    ctx.ellipse(256, 360, 82, 95, 0, 0, Math.PI * 2);
+    ctx.ellipse(256, 235, 62, 72, 0, 0, Math.PI * 2);
+    ctx.moveTo(256, 162);
+    ctx.lineTo(256, 72);
+    ctx.moveTo(175, 420);
+    ctx.lineTo(355, 195);
+    ctx.stroke();
+    ctx.fill();
+  } else if (category === "percusion") {
+    // Silueta estilizada de batería / pads
+    ctx.beginPath();
+    ctx.arc(256, 330, 86, 0, Math.PI * 2);
+    ctx.moveTo(188, 220);
+    ctx.ellipse(165, 210, 52, 22, -0.15, 0, Math.PI * 2);
+    ctx.moveTo(395, 210);
+    ctx.ellipse(347, 210, 52, 22, 0.15, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fill();
+  } else {
+    // Silueta estilizada de guitarra / bajo
+    ctx.beginPath();
+    ctx.ellipse(256, 370, 86, 98, 0, 0, Math.PI * 2);
+    ctx.moveTo(256, 272);
+    ctx.lineTo(256, 108);
+    ctx.rect(240, 82, 32, 42);
+    ctx.stroke();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function createProceduralCardTextures(
+  name: string,
+  brand: string,
+  category: InstrumentCategory,
+  highlight: string,
+  accent: string
+): [THREE.CanvasTexture, THREE.CanvasTexture] | null {
+  if (typeof document === "undefined") return null;
+
+  const makeFace = (side: "front" | "back") => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 660;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      const grad = ctx.createLinearGradient(0, 0, 512, 660);
+      grad.addColorStop(0, "#0b1120");
+      grad.addColorStop(0.55, "#0f172a");
+      grad.addColorStop(1, "#020617");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 660);
+
+      // Resplandor ambiental del instrumento
+      const radial = ctx.createRadialGradient(256, 300, 20, 256, 300, 250);
+      radial.addColorStop(0, `${accent}44`);
+      radial.addColorStop(1, "rgba(2,6,23,0)");
+      ctx.fillStyle = radial;
+      ctx.fillRect(0, 0, 512, 660);
+
+      ctx.fillStyle = accent;
+      ctx.font = "600 20px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(brand.toUpperCase(), 256, 76);
+
+      if (side === "front") {
+        drawInstrumentSilhouette(ctx, category, accent);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 28px sans-serif";
+        ctx.fillText(name.slice(0, 28), 256, 540);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "500 18px sans-serif";
+        ctx.fillText("SONORA STUDIO · VISTA FRONTAL", 256, 586);
+      } else {
+        ctx.strokeStyle = `${accent}66`;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(56, 130, 400, 340);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 26px sans-serif";
+        ctx.fillText("ESPECIFICACIÓN DE ESTUDIO", 256, 210);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "500 20px sans-serif";
+        ctx.fillText(highlight.slice(0, 36), 256, 290);
+        ctx.fillStyle = accent;
+        ctx.font = "600 18px sans-serif";
+        ctx.fillText("CLIC PARA VOLTEAR", 256, 385);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "500 18px sans-serif";
+        ctx.fillText("SONORA STUDIO · VISTA TRASERA", 256, 586);
+      }
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  };
+
+  return [makeFace("front"), makeFace("back")];
 }
 
 function PlateBody({
@@ -71,7 +242,15 @@ function PlateBody({
     [frontTexture, maxSize]
   );
 
-  // Configurar sRGB por separado en cada textura (nunca combinadas en una sola)
+  const softEdgeAlphaMap = useMemo(() => createSoftEdgeAlphaMap(), []);
+  const rimEdgesGeo = useMemo(
+    () =>
+      new THREE.EdgesGeometry(
+        new THREE.BoxGeometry(planeW + 0.14, planeH + 0.14, 0.026)
+      ),
+    [planeW, planeH]
+  );
+
   useEffect(() => {
     if (frontMatRef.current?.map) {
       frontMatRef.current.map.colorSpace = THREE.SRGBColorSpace;
@@ -85,9 +264,11 @@ function PlateBody({
 
   useEffect(() => {
     return () => {
+      softEdgeAlphaMap?.dispose();
+      rimEdgesGeo.dispose();
       document.body.style.cursor = "";
     };
-  }, []);
+  }, [softEdgeAlphaMap, rimEdgesGeo]);
 
   const handlePlateClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
@@ -138,7 +319,7 @@ function PlateBody({
     groupRef.current.rotation.x =
       Math.cos(t * 0.8) * 0.05 - state.pointer.y * 0.05;
 
-    // Gating estricto por coseno: impide que ambas caras se vean encimadas al girar
+    // Gating estricto por coseno: impide que ambas caras se vean encimadas al voltear
     const cosYaw = Math.cos(yawRef.current);
     if (frontMeshRef.current) {
       frontMeshRef.current.visible = cosYaw >= -0.02;
@@ -147,6 +328,9 @@ function PlateBody({
       backMeshRef.current.visible = cosYaw <= 0.02;
     }
   });
+
+  const useSoftAlphaFront = !frontIsPng && Boolean(softEdgeAlphaMap);
+  const useSoftAlphaBack = !(backTexture ? backIsPng : frontIsPng) && Boolean(softEdgeAlphaMap);
 
   return (
     <group
@@ -160,106 +344,142 @@ function PlateBody({
         document.body.style.cursor = "";
       }}
     >
-      {/* Núcleo sólido oscuro intermedio para separar físicamente ambas caras */}
+      {/* Placa base de vidrio ahumado translúcido con profundidad sutil */}
       <mesh castShadow receiveShadow>
-        <boxGeometry args={[planeW + 0.08, planeH + 0.08, 0.1]} />
-        <meshStandardMaterial
-          color="#0a0d16"
-          roughness={0.28}
-          metalness={0.55}
+        <boxGeometry args={[planeW + 0.14, planeH + 0.14, 0.026]} />
+        <meshPhysicalMaterial
+          color="#080d1a"
+          transparent
+          opacity={0.38}
+          roughness={0.18}
+          metalness={0.28}
+          clearcoat={0.85}
+          clearcoatRoughness={0.12}
+          depthWrite={false}
         />
       </mesh>
 
-      {/* Bisel metálico con acento del escenario */}
-      <mesh>
-        <boxGeometry args={[planeW + 0.12, planeH + 0.12, 0.048]} />
-        <meshStandardMaterial
+      {/* Iluminación perimetral fina tintada al color del escenario */}
+      <lineSegments geometry={rimEdgesGeo}>
+        <lineBasicMaterial
           color={accentHex}
-          roughness={0.22}
-          metalness={0.85}
+          transparent
+          opacity={0.48}
         />
-      </mesh>
+      </lineSegments>
 
-      {/* Cara frontal independiente (+Z) */}
-      <mesh ref={frontMeshRef} position={[0, 0, 0.054]}>
+      {/* Cara frontal (+Z) con bordes suavizados o silueta limpia */}
+      <mesh ref={frontMeshRef} position={[0, 0, 0.02]} castShadow>
         <planeGeometry args={[planeW, planeH]} />
         <meshStandardMaterial
           ref={frontMatRef}
           map={frontTexture}
+          alphaMap={useSoftAlphaFront ? softEdgeAlphaMap : null}
           side={THREE.FrontSide}
-          transparent={frontIsPng}
-          alphaTest={frontIsPng ? 0.04 : 0}
+          transparent
+          alphaTest={frontIsPng ? 0.05 : 0.01}
           roughness={0.34}
-          metalness={0.04}
+          metalness={0.05}
         />
       </mesh>
 
-      {/* Cara trasera independiente (-Z) */}
+      {/* Cara trasera (-Z) con bordes suavizados o silueta limpia */}
       <mesh
         ref={backMeshRef}
-        position={[0, 0, -0.054]}
+        position={[0, 0, -0.02]}
         rotation={[0, Math.PI, 0]}
         visible={false}
+        castShadow
       >
         <planeGeometry args={[planeW, planeH]} />
         <meshStandardMaterial
           ref={backMatRef}
           map={backTexture ?? frontTexture}
+          alphaMap={useSoftAlphaBack ? softEdgeAlphaMap : null}
           side={THREE.FrontSide}
-          transparent={backTexture ? backIsPng : frontIsPng}
-          alphaTest={
-            (backTexture ? backIsPng : frontIsPng) ? 0.04 : 0
-          }
-          color={backTexture ? "#ffffff" : "#94a3b8"}
+          transparent
+          alphaTest={(backTexture ? backIsPng : frontIsPng) ? 0.05 : 0.01}
+          color={backTexture ? "#ffffff" : "#cbd5e1"}
           roughness={0.34}
-          metalness={0.04}
+          metalness={0.05}
         />
       </mesh>
     </group>
   );
 }
 
-function DualTextureLoader({
-  frontUrl,
-  backUrl,
-  accentHex = "#b45309",
-  maxSize = 1.9,
-  plateControlRef,
-  onSideFlip,
-}: DualFacePlate3DProps & { backUrl: string }) {
-  const [frontTexture, backTexture] = useTexture([frontUrl, backUrl]);
+function DualTextureLoader(props: DualFacePlate3DProps & { backUrl: string }) {
+  const [frontTexture, backTexture] = useTexture([props.frontUrl, props.backUrl]);
   return (
     <PlateBody
       frontTexture={frontTexture}
       backTexture={backTexture}
-      frontIsPng={frontUrl.toLowerCase().endsWith(".png")}
-      backIsPng={backUrl.toLowerCase().endsWith(".png")}
-      accentHex={accentHex}
-      maxSize={maxSize}
-      plateControlRef={plateControlRef}
-      onSideFlip={onSideFlip}
+      frontIsPng={props.frontUrl.toLowerCase().endsWith(".png")}
+      backIsPng={props.backUrl.toLowerCase().endsWith(".png")}
+      accentHex={props.accentHex ?? "#22d3ee"}
+      maxSize={props.maxSize ?? 2.24}
+      plateControlRef={props.plateControlRef}
+      onSideFlip={props.onSideFlip}
     />
   );
 }
 
-function SingleTextureLoader({
-  frontUrl,
-  accentHex = "#b45309",
-  maxSize = 1.9,
-  plateControlRef,
-  onSideFlip,
-}: DualFacePlate3DProps) {
-  const frontTexture = useTexture(frontUrl);
+function SingleTextureLoader(props: DualFacePlate3DProps) {
+  const frontTexture = useTexture(props.frontUrl);
   return (
     <PlateBody
       frontTexture={frontTexture}
       backTexture={null}
-      frontIsPng={frontUrl.toLowerCase().endsWith(".png")}
+      frontIsPng={props.frontUrl.toLowerCase().endsWith(".png")}
       backIsPng={false}
-      accentHex={accentHex}
-      maxSize={maxSize}
-      plateControlRef={plateControlRef}
-      onSideFlip={onSideFlip}
+      accentHex={props.accentHex ?? "#22d3ee"}
+      maxSize={props.maxSize ?? 2.24}
+      plateControlRef={props.plateControlRef}
+      onSideFlip={props.onSideFlip}
+    />
+  );
+}
+
+function ProceduralInstrumentCard(props: DualFacePlate3DProps) {
+  const textures = useMemo(
+    () =>
+      createProceduralCardTextures(
+        props.instrumentName ?? "Instrumento",
+        props.brand ?? "Sonora Studio",
+        props.category ?? "guitarras",
+        props.highlight ?? "Acabado profesional de estudio",
+        props.accentHex ?? "#f59e0b"
+      ),
+    [
+      props.instrumentName,
+      props.brand,
+      props.category,
+      props.highlight,
+      props.accentHex,
+    ]
+  );
+
+  useEffect(() => {
+    return () => {
+      textures?.[0].dispose();
+      textures?.[1].dispose();
+    };
+  }, [textures]);
+
+  if (!textures) {
+    return <DualFaceFallback />;
+  }
+
+  return (
+    <PlateBody
+      frontTexture={textures[0]}
+      backTexture={textures[1]}
+      frontIsPng={false}
+      backIsPng={false}
+      accentHex={props.accentHex ?? "#f59e0b"}
+      maxSize={props.maxSize ?? 2.24}
+      plateControlRef={props.plateControlRef}
+      onSideFlip={props.onSideFlip}
     />
   );
 }
@@ -267,15 +487,26 @@ function SingleTextureLoader({
 function DualFaceFallback() {
   return (
     <mesh>
-      <boxGeometry args={[1.4, 1.8, 0.1]} />
-      <meshStandardMaterial color="#111827" roughness={0.4} metalness={0.4} />
+      <planeGeometry args={[1.4, 1.8]} />
+      <meshStandardMaterial
+        color="#1e293b"
+        transparent
+        opacity={0.35}
+        roughness={0.4}
+      />
     </mesh>
   );
 }
 
 export function DualFacePlate3D(props: DualFacePlate3DProps) {
+  const hasPhoto = props.hasPhotoAsset !== false;
+
+  if (!hasPhoto) {
+    return <ProceduralInstrumentCard {...props} />;
+  }
+
   return (
-    <SceneErrorBoundary fallback={<DualFaceFallback />}>
+    <SceneErrorBoundary fallback={<ProceduralInstrumentCard {...props} />}>
       <Suspense fallback={<DualFaceFallback />}>
         {props.backUrl ? (
           <DualTextureLoader {...props} backUrl={props.backUrl} />

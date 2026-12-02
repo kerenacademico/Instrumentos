@@ -8,7 +8,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { CartItem, Instrument } from "@/types/instrument";
+import { CartItem, CartProduct } from "@/types/instrument";
 
 interface CartContextValue {
   items: CartItem[];
@@ -18,9 +18,9 @@ interface CartContextValue {
   openCart: () => void;
   closeCart: () => void;
   toggleCart: () => void;
-  addItem: (instrument: Instrument) => void;
-  removeItem: (instrumentId: string) => void;
-  updateQuantity: (instrumentId: string, quantity: number) => void;
+  addItem: (product: CartProduct) => void;
+  removeItem: (productId: string) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
 }
 
@@ -81,20 +81,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const toggleCart = useCallback(() => setIsOpen((prev) => !prev), []);
 
   const addItem = useCallback(
-    (instrument: Instrument) => {
-      const existing = items.find((i) => i.instrument.id === instrument.id);
+    (product: CartProduct) => {
+      const existing = items.find((i) => i.instrument.id === product.id);
       if (existing) {
-        if (existing.quantity < instrument.stock) {
+        if (existing.quantity < product.stock) {
           writeCartItems(
             items.map((i) =>
-              i.instrument.id === instrument.id
+              i.instrument.id === product.id
                 ? { ...i, quantity: i.quantity + 1 }
                 : i
             )
           );
         }
-      } else if (instrument.stock > 0) {
-        writeCartItems([...items, { instrument, quantity: 1 }]);
+      } else if (product.stock > 0) {
+        writeCartItems([...items, { instrument: product, quantity: 1 }]);
       }
       setIsOpen(true);
     },
@@ -102,22 +102,22 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   const removeItem = useCallback(
-    (instrumentId: string) => {
-      writeCartItems(items.filter((i) => i.instrument.id !== instrumentId));
+    (productId: string) => {
+      writeCartItems(items.filter((i) => i.instrument.id !== productId));
     },
     [items]
   );
 
   const updateQuantity = useCallback(
-    (instrumentId: string, quantity: number) => {
+    (productId: string, quantity: number) => {
       if (quantity <= 0) {
-        writeCartItems(items.filter((i) => i.instrument.id !== instrumentId));
+        writeCartItems(items.filter((i) => i.instrument.id !== productId));
         return;
       }
 
       writeCartItems(
         items.map((i) => {
-          if (i.instrument.id !== instrumentId) return i;
+          if (i.instrument.id !== productId) return i;
           const clamped = Math.min(quantity, i.instrument.stock);
           return { ...i, quantity: clamped };
         })
