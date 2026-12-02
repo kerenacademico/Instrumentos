@@ -10,9 +10,11 @@ import type {
   DualFaceControlState,
   DualFaceMode,
 } from "@/components/three/DualFacePlate3D";
+import { useCanvasActivity } from "@/context/CanvasActivityContext";
 import { useStoreFilter } from "@/context/StoreFilterContext";
 import { CATEGORY_LABELS, formatPrice } from "@/data/instruments";
 import { getResolvedShowcaseStages } from "@/data/showcaseStages";
+import type { Instrument } from "@/types/instrument";
 
 const ScrollytellingStageCanvas = dynamic(
   () =>
@@ -35,23 +37,67 @@ const FACE_MODE_OPTIONS: { value: DualFaceMode; label: string }[] = [
   { value: "back", label: "Reverso" },
 ];
 
-export function ScrollytellingShowcaseClient() {
+interface ScrollytellingShowcaseClientProps {
+  instruments?: Instrument[];
+  sectionId?: string;
+}
+
+export function ScrollytellingShowcaseClient({
+  instruments,
+  sectionId = "instrumentos",
+}: ScrollytellingShowcaseClientProps) {
   const allStages = useMemo(() => getResolvedShowcaseStages(), []);
-  const {
-    selectedCategory,
-    targetInstrumentSlug,
-    clearTargetInstrumentSlug,
-    jumpToBafles,
-  } = useStoreFilter();
+  const { selectedCategory } = useStoreFilter();
+  const instrumentIds = useMemo(
+    () =>
+      instruments
+        ? new Set(instruments.map((instrument) => instrument.id))
+        : null,
+    [instruments]
+  );
 
   const stages = useMemo(() => {
-    if (selectedCategory === "todas") return allStages;
-    return allStages.filter(
-      (stage) => stage.instrument.category === selectedCategory
-    );
-  }, [allStages, selectedCategory]);
+    const filteredStages =
+      selectedCategory === "todas"
+        ? allStages
+        : allStages.filter(
+            (stage) => stage.instrument.category === selectedCategory
+          );
+
+    return filteredStages
+      .filter(
+        (stage) =>
+          instrumentIds === null || instrumentIds.has(stage.instrument.id)
+      )
+      .map((stage, index) => {
+        const isEven = index % 2 === 0;
+        const direction = isEven ? 1 : -1;
+        const hudSide: "left" | "right" = isEven ? "left" : "right";
+        const glowPosition = isEven ? 66 : 34;
+        const orientPosition = (
+          position: [number, number, number]
+        ): [number, number, number] => [
+          direction * Math.abs(position[0]),
+          position[1],
+          position[2],
+        ];
+
+        return {
+          ...stage,
+          hudSide,
+          stageAnchor: orientPosition(stage.stageAnchor),
+          cameraPosition: orientPosition(stage.cameraPosition),
+          cameraTarget: orientPosition(stage.cameraTarget),
+          backdropGlow: stage.backdropGlow.replace(
+            /circle at \d+%/,
+            `circle at ${glowPosition}%`
+          ),
+        };
+      });
+  }, [allStages, instrumentIds, selectedCategory]);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const canvasViewportRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
   const scrollStateRef = useRef<ScrollStageState>({
     continuousIndex: 0,
@@ -68,6 +114,10 @@ export function ScrollytellingShowcaseClient() {
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isCanvasVisible, setIsCanvasVisible] = useState(false);
+  const isCanvasActive = useCanvasActivity(
+    "instrument-scrollytelling",
+    isCanvasVisible
+  );
   const [plateModes, setPlateModes] = useState<Record<string, DualFaceMode>>(
     () => Object.fromEntries(allStages.map((s) => [s.id, "auto"]))
   );
@@ -86,10 +136,13 @@ export function ScrollytellingShowcaseClient() {
         cycleElapsed: 0,
       };
     });
+  }, [stages, plateModes, lastSides]);
+
+  useEffect(() => {
     scrollStateRef.current.continuousIndex = 0;
     scrollStateRef.current.activeIndex = 0;
     sectionRefs.current = sectionRefs.current.slice(0, stages.length);
-  }, [stages, plateModes, lastSides]);
+  }, [stages]);
 
   const handleFaceModeChange = (
     stageIdx: number,
@@ -119,35 +172,16 @@ export function ScrollytellingShowcaseClient() {
     []
   );
 
-  // Salto directo al escenario de un instrumento desde el Índice Rápido
-  useEffect(() => {
-    if (!targetInstrumentSlug) return;
-    const idx = stages.findIndex(
-      (stage) => stage.instrument.slug === targetInstrumentSlug
-    );
-    if (idx === -1) return;
-
-    const timer = window.setTimeout(() => {
-      const targetEl = sectionRefs.current[idx];
-      if (targetEl) {
-        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-      clearTargetInstrumentSlug();
-    }, 60);
-
-    return () => window.clearTimeout(timer);
-  }, [targetInstrumentSlug, stages, clearTargetInstrumentSlug]);
-
   // Pausar WebGL cuando la sección sale del viewport
   useEffect(() => {
-    const el = containerRef.current;
+    const el = canvasViewportRef.current;
     if (!el) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setIsCanvasVisible(entry.isIntersecting);
+        setIsCanvasVisible(entry.intersectionRatio >= 0.5);
       },
-      { rootMargin: "180px 0px", threshold: 0.01 }
+      { rootMargin: "0px", threshold: 0.5 }
     );
 
     observer.observe(el);
@@ -215,13 +249,16 @@ export function ScrollytellingShowcaseClient() {
 
   return (
     <section
-      id="instrumentos"
+      id={sectionId}
       ref={containerRef}
       aria-label="Recorrido inmersivo de instrumentos"
       className="relative"
     >
       {/* Escenario sticky único despejado (sin menú horizontal superior ni lista numerada derecha) */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
+      <div
+        ref={canvasViewportRef}
+        className="sticky top-0 h-screen w-full overflow-hidden"
+      >
         {stages.map((stage, idx) => (
           <div
             key={`${stage.id}-glow`}
@@ -272,13 +309,15 @@ export function ScrollytellingShowcaseClient() {
 
         {/* Único Canvas 2.5D persistente */}
         <div className="relative z-0 h-full w-full">
-          <ScrollytellingStageCanvas
-            stages={stages}
-            scrollStateRef={scrollStateRef}
-            plateControlRefs={plateControlRefs}
-            onPlateSideFlip={handleDirectFlip}
-            isVisible={isCanvasVisible}
-          />
+          {isCanvasActive && (
+            <ScrollytellingStageCanvas
+              stages={stages}
+              scrollStateRef={scrollStateRef}
+              plateControlRefs={plateControlRefs}
+              onPlateSideFlip={handleDirectFlip}
+              isVisible
+            />
+          )}
         </div>
       </div>
 
@@ -408,13 +447,12 @@ export function ScrollytellingShowcaseClient() {
                       Siguiente instrumento ↓
                     </button>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => jumpToBafles()}
+                    <Link
+                      href="/bafles"
                       className="font-medium text-cyan-300 transition hover:text-cyan-200"
                     >
-                      Ir a Acoustic Booth ↓
-                    </button>
+                      Abrir sala de bafles →
+                    </Link>
                   )}
                 </div>
               </div>

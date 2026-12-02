@@ -397,7 +397,8 @@ function ScrollytellingWorld({
           ? Math.pow(Math.max(0, Math.sin(t * 3.4)), 6) * weight
           : 0;
 
-      const responsiveSize = isDesktop ? 1 : 0.82;
+      const responsiveSize = state.size.width >= 1280 ? 1 : isDesktop ? 0.82 : 0.3;
+      const mobileLift = isDesktop ? 0 : 0.99;
       const targetScale = Math.max(
         0.001,
         weight * responsiveSize * (1 + stageBeat * 0.055)
@@ -500,14 +501,18 @@ function ScrollytellingWorld({
         }
       }
 
+      const targetX = motionX + slideX;
+      const sideDirection = stage.hudSide === "left" ? 1 : -1;
       group.position.x = THREE.MathUtils.lerp(
         group.position.x,
-        motionX + slideX,
+        isDesktop
+          ? sideDirection * Math.max(0.48, sideDirection * targetX)
+          : targetX,
         lerpAlpha
       );
       group.position.y = THREE.MathUtils.lerp(
         group.position.y,
-        motionY + slideY,
+        motionY + slideY + mobileLift,
         lerpAlpha
       );
       group.position.z = THREE.MathUtils.lerp(
@@ -622,7 +627,7 @@ function ScrollytellingWorld({
               category={stage.instrument.category}
               highlight={stage.instrument.specs.highlight}
               accentHex={stage.instrument.accentColor}
-              maxSize={stage.hasDualFaceShowcase ? 2.34 : 2.2}
+              maxSize={stage.hasDualFaceShowcase ? 2.48 : 2.4}
               plateControlRef={stagePlateRefArray[idx]}
               onSideFlip={(nextSide) => onPlateSideFlip?.(stage.id, nextSide)}
             />
@@ -701,7 +706,7 @@ export function ScrollytellingStageCanvas({
   isVisible,
 }: ScrollytellingStageCanvasProps) {
   return (
-    <div className="pointer-events-none h-full w-full md:pointer-events-auto">
+    <div className="pointer-events-auto h-full w-full touch-pan-y">
       <Canvas
         shadows="soft"
         dpr={[1, 2]}

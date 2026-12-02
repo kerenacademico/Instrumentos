@@ -1,30 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {
-  StageCategoryFilter,
-  useStoreFilter,
-} from "@/context/StoreFilterContext";
+import Link from "next/link";
+import { useEffect, useState, type MouseEvent } from "react";
+import { useStoreFilter } from "@/context/StoreFilterContext";
+import type { StageCategoryFilter } from "@/context/StoreFilterContext";
 
 type RailNodeId =
   | "inicio"
   | "instrumentos"
   | "bafles"
-  | "accesorios"
-  | "coleccion";
+  | "accesorios";
 
 interface RailItem {
   id: RailNodeId;
   label: string;
+  href: string;
   targetId?: string;
 }
 
 const RAIL_ITEMS: RailItem[] = [
-  { id: "inicio", label: "Inicio" },
-  { id: "instrumentos", label: "Instrumentos", targetId: "instrumentos" },
-  { id: "bafles", label: "Equipos de Sonido", targetId: "bafles" },
-  { id: "accesorios", label: "Micrófonos y Cables", targetId: "accesorios" },
-  { id: "coleccion", label: "Buscador", targetId: "coleccion" },
+  { id: "inicio", label: "Inicio", href: "/" },
+  {
+    id: "instrumentos",
+    label: "Instrumentos",
+    href: "/instrumentos",
+    targetId: "instrumentos",
+  },
+  {
+    id: "bafles",
+    label: "Equipos de Sonido",
+    href: "/bafles",
+    targetId: "bafles",
+  },
+  {
+    id: "accesorios",
+    label: "Micrófonos, Cables y Repuestos",
+    href: "/accesorios",
+    targetId: "accesorios",
+  },
 ];
 
 const FAMILY_SUBMENU: { value: StageCategoryFilter; label: string }[] = [
@@ -36,6 +49,17 @@ const FAMILY_SUBMENU: { value: StageCategoryFilter; label: string }[] = [
   { value: "vientos", label: "Trompetas" },
   { value: "cuerdas", label: "Violines" },
 ];
+
+function findVisibleTarget(id: string): HTMLElement | null {
+  return (
+    Array.from(
+      document.querySelectorAll<HTMLElement>(`[id="${id}"]`)
+    ).find((element) => {
+      const bounds = element.getBoundingClientRect();
+      return bounds.width > 0 && bounds.height > 0;
+    }) ?? null
+  );
+}
 
 function RailIcon({ id }: { id: RailNodeId }) {
   switch (id) {
@@ -101,27 +125,15 @@ function RailIcon({ id }: { id: RailNodeId }) {
           />
         </svg>
       );
-    case "coleccion":
-      return (
-        <svg
-          className="h-4 w-4"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={1.7}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z"
-          />
-        </svg>
-      );
   }
 }
 
 export function VerticalRailNav() {
-  const { selectedCategory, selectCategoryAndScroll } = useStoreFilter();
+  const {
+    selectedCategory,
+    setSelectedCategory,
+    selectCategoryAndScroll,
+  } = useStoreFilter();
   const [activeId, setActiveId] = useState<RailNodeId>("inicio");
   const [hoveredId, setHoveredId] = useState<RailNodeId | null>(null);
 
@@ -129,15 +141,14 @@ export function VerticalRailNav() {
     const handleScroll = () => {
       const anchor = window.innerHeight * 0.42;
       const order: RailNodeId[] = [
-        "coleccion",
         "accesorios",
         "bafles",
         "instrumentos",
       ];
 
       for (const id of order) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= anchor) {
+        const element = findVisibleTarget(id);
+        if (element && element.getBoundingClientRect().top <= anchor) {
           setActiveId(id);
           return;
         }
@@ -150,19 +161,51 @@ export function VerticalRailNav() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const navigateTo = (
+    event: MouseEvent<HTMLAnchorElement>,
+    item: RailItem
+  ) => {
+    if (item.id === "inicio") {
+      if (window.location.pathname === "/") {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      return;
+    }
+
+    const canScrollHere =
+      window.location.pathname === "/" ||
+      window.location.pathname === item.href;
+    const target =
+      canScrollHere && item.targetId
+        ? findVisibleTarget(item.targetId)
+        : null;
+    if (target) {
+      event.preventDefault();
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  const navigateToCategory = (
+    event: MouseEvent<HTMLAnchorElement>,
+    category: StageCategoryFilter
+  ) => {
+    setHoveredId(null);
+    const canScrollHere =
+      window.location.pathname === "/" ||
+      window.location.pathname === "/instrumentos";
+    if (canScrollHere && findVisibleTarget("instrumentos")) {
+      event.preventDefault();
+      selectCategoryAndScroll(category);
+      return;
+    }
+    setSelectedCategory(category);
+  };
+
   const activeIndex = Math.max(
     0,
     RAIL_ITEMS.findIndex((item) => item.id === activeId)
   );
-
-  const navigateTo = (item: RailItem) => {
-    if (!item.targetId) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-    const target = document.getElementById(item.targetId);
-    target?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
 
   return (
     <>
@@ -190,9 +233,9 @@ export function VerticalRailNav() {
                 className="relative flex items-center"
                 onMouseEnter={() => setHoveredId(item.id)}
               >
-                <button
-                  type="button"
-                  onClick={() => navigateTo(item)}
+                <Link
+                  href={item.href}
+                  onClick={(event) => navigateTo(event, item)}
                   aria-label={item.label}
                   aria-current={isActive ? "location" : undefined}
                   className={`relative z-10 flex h-9 w-9 items-center justify-center rounded-full transition ${
@@ -202,7 +245,7 @@ export function VerticalRailNav() {
                   }`}
                 >
                   <RailIcon id={item.id} />
-                </button>
+                </Link>
 
                 {/* Etiqueta contextual lateral al hacer hover */}
                 {isHovered && item.id !== "instrumentos" && (
@@ -221,13 +264,12 @@ export function VerticalRailNav() {
                       {FAMILY_SUBMENU.map((fam) => {
                         const activeFam = selectedCategory === fam.value;
                         return (
-                          <button
+                          <Link
                             key={fam.value}
-                            type="button"
-                            onClick={() => {
-                              setHoveredId(null);
-                              selectCategoryAndScroll(fam.value);
-                            }}
+                            href="/instrumentos"
+                            onClick={(event) =>
+                              navigateToCategory(event, fam.value)
+                            }
                             className={`rounded-lg px-3 py-1.5 text-left text-xs font-medium whitespace-nowrap transition ${
                               activeFam
                                 ? "bg-amber-400/20 text-amber-200"
@@ -235,7 +277,7 @@ export function VerticalRailNav() {
                             }`}
                           >
                             {fam.label}
-                          </button>
+                          </Link>
                         );
                       })}
                     </div>
@@ -255,11 +297,12 @@ export function VerticalRailNav() {
         {RAIL_ITEMS.map((item) => {
           const isActive = item.id === activeId;
           return (
-            <button
+            <Link
               key={`${item.id}-mobile`}
-              type="button"
-              onClick={() => navigateTo(item)}
+              href={item.href}
+              onClick={(event) => navigateTo(event, item)}
               aria-label={item.label}
+              aria-current={isActive ? "location" : undefined}
               className={`flex h-9 w-9 items-center justify-center rounded-full transition ${
                 isActive
                   ? "bg-amber-400/25 text-amber-200"
@@ -267,7 +310,7 @@ export function VerticalRailNav() {
               }`}
             >
               <RailIcon id={item.id} />
-            </button>
+            </Link>
           );
         })}
       </nav>

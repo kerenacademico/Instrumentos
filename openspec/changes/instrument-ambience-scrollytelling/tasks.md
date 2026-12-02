@@ -1,20 +1,32 @@
-# Tareas de Implementación: `instrument-ambience-scrollytelling`
+# Tasks: Scrollytelling de instrumentos y ambiente
 
-> **Nota de flujo OpenSpec (SDD):** No modificar ni crear archivos en `src/` hasta que el usuario revise y apruebe esta actualización de `proposal.md`, `specs/`, `design.md` y `tasks.md`.
+> **Aprobación:** El usuario aprobó la especificación y la implementación de este cambio.
 
-- [x] **1. Limpiar UI de portada y scrollytelling (`page.tsx`, `ScrollytellingShowcaseClient.tsx`)**
-  - Quitar `<HeroEntryControls />` debajo de `"Sonora Studio"` en `src/app/page.tsx` (dejando únicamente un indicador sutil de desplazamiento y el riel lateral `VerticalRailNav`).
-  - Eliminar en `src/components/ScrollytellingShowcaseClient.tsx` el menú horizontal superior de categorías (`Todos | Guitarras | Bajos | ...`) y la lista numerada lateral derecha (`01 RIFF ... 11`).
+## Trabajo especificado previamente
 
-- [x] **2. Conectar las rutas exactas de los nuevos instrumentos y bafles (`instruments.ts`, `soundSystems.ts`, `soundSystem.ts`)**
-  - Actualizar `src/data/instruments.ts` con `hasPhotoAsset: true` y sus pares exactos frente/atrás para StingRay (`/images/guitarra_StingRay_frente.jpg` / `atras.jpg`), Telecaster (`/images/guitarra_Telecaster_frente.jpg` / `atras.jpg`), Percusión Kit (`/images/percusion_Kit_frente.jpg` / `atras.jpg`) y Trompeta (`/images/Trompeta_frente.jpg` / `atras.jpg`), manteniendo el fallback sin 404 en el violín.
-  - Añadir `backImageUrl?: string` en `src/types/soundSystem.ts` y actualizar `src/data/soundSystems.ts` con `hasPhotoAsset: true` y los 6 pares exactos (`Monitoresk8_*`, `Bafles_*`, `Subwoofer_*`, `Gabinete_*`, `Columna_*`, `Monitor_de_Escenario_*`).
+- [x] 1. Limpiar la portada y la interfaz de etapas de instrumentos, quitando los botones redundantes de portada, la barra horizontal de categorías y la lista numerada del lado derecho.
+- [x] 2. Conectar las rutas exactas de imágenes frente/atrás de los instrumentos y canales de sistemas de sonido especificados, manteniendo respaldos para productos sin fotos.
+- [x] 3. Usar la placa de doble cara 2.5D en los seis canales del Acoustic Booth y conservar las miniaturas de colección.
+- [x] 4. Validar el comportamiento R3F especificado previamente, los respaldos de activos, la preservación de la tienda, lint y build.
 
-- [x] **3. Usar `DualFacePlate3D` en los 6 canales del Acoustic Booth y actualizar miniaturas del Índice**
-  - Actualizar `src/components/AcousticBoothCanvas.tsx` para renderizar `DualFacePlate3D` en los 6 canales de bafles manteniendo la transición 2.5D entre canales, las ondas de energía, partículas reactivas al audio y `useFrame` + `useRef` (sin `setState` en `useFrame`).
-  - Añadir en `src/components/AcousticBoothClient.tsx` el selector discreto `Auto / Frente / Reverso` por canal sincronizado con el clic directo en la placa 2.5D.
-  - Confirmar que `CollectionQuickIndex.tsx` muestra las miniaturas reales de los nuevos instrumentos y bafles.
+## Nueva implementación (después de la aprobación)
 
-- [x] **4. Validación final R3F, cero 404, lint y build**
-  - Verificar cero `setState` dentro de `useFrame`, carga con `"use client"` + `next/dynamic(..., { ssr: false })`, pausa de `<Canvas>` fuera del viewport, y preservación intacta de Web Audio API, carrito, Stripe y portada `100vh`.
-  - Ejecutar `npm run lint` y `npm run build` con salida `0`.
+- [x] 5. Conectar las fotografías frontal y trasera disponibles del violín.
+  - Usar las rutas exactas `/images/Violín_frente.png` y `/images/Violín_atras.jpg`.
+  - Marcar el activo fotográfico como disponible para que el violín deje de usar la tarjeta procedural.
+- [x] 6. Reequilibrar la composición de instrumentos 2.5D en la etapa scrollytelling.
+  - Ajustar la posición horizontal, escala y encuadre de cada familia para aprovechar el centro-derecha y el margen derecho disponible.
+  - Mantener separación visible de la tarjeta izquierda y del riel existente en tamaños de escritorio y de ventana estrecha.
+- [x] 7. Preservar el color y el contraste de las fotografías de producto en la placa 2.5D.
+  - Asignar `THREE.SRGBColorSpace` a las texturas de imagen.
+  - Usar `meshBasicMaterial` o una respuesta de material controlada equivalente, con `toneMapped={false}` cuando sea necesario.
+  - Evitar que la iluminación de la escena, la niebla y las capas superpuestas tiñan o laven la fotografía; conservar un marco sutil fuera de su área legible.
+- [x] 8. Aislar el volteo de caras de la navegación entre etapas.
+  - Hacer que los clics sobre el objeto 2.5D y los controles frente/reverso solo volteen el instrumento actual.
+  - Detener la propagación del clic sobre el objeto con `e.stopPropagation()` y asegurar que solo el desplazamiento o los controles explícitos de navegación/riel cambien el instrumento o sección activa.
+- [x] 9. Preservar la animación por fotogramas y el presupuesto de renderizado WebGL.
+  - Mantener las transformaciones de desplazamiento, interpolación y volteo manual/automático en `useFrame((state, delta) => ...)` usando refs, sin setters de estado dentro de `useFrame`.
+  - Conservar `"use client"`, `next/dynamic(..., { ssr: false })`, la pausa de canvas fuera de pantalla y no más de un canvas pesado activo.
+- [x] 10. Verificar las no regresiones y los comportamientos específicos.
+  - Confirmar que no cambien la portada, las rutas exactas de activos bajo `public/images/` y `public/models/`, el riel vertical, Web Audio API, el carrito ni Stripe.
+  - Verificar la separación adaptable, la fidelidad del color fuente, los clics que solo voltean, los cambios de etapa por desplazamiento, la navegación explícita, lint y build.

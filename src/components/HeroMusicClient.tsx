@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { useCanvasActivity } from "@/context/CanvasActivityContext";
 
 const HeroMusicScene = dynamic(
   () =>
@@ -18,7 +19,8 @@ const HeroMusicScene = dynamic(
 
 export function HeroMusicClient() {
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(false);
+  const isCanvasActive = useCanvasActivity("hero-emblem", isVisible);
 
   useEffect(() => {
     const el = wrapperRef.current;
@@ -26,9 +28,9 @@ export function HeroMusicClient() {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setIsVisible(entry.isIntersecting);
+        setIsVisible(entry.isIntersecting && entry.intersectionRatio >= 0.05);
       },
-      { rootMargin: "120px 0px", threshold: 0.01 }
+      { rootMargin: "0px", threshold: 0.05 }
     );
 
     observer.observe(el);
@@ -54,7 +56,14 @@ export function HeroMusicClient() {
       ref={wrapperRef}
       className="flex w-full justify-center will-change-transform"
     >
-      <HeroMusicScene isVisible={isVisible} />
+      {isCanvasActive ? (
+        <HeroMusicScene isVisible />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="h-[340px] w-full max-w-4xl sm:h-[430px]"
+        />
+      )}
     </div>
   );
 }

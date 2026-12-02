@@ -272,8 +272,9 @@ export const INSTRUMENTS: Instrument[] = [
       "Violín de luthier talla 4/4 con tapa de abeto alpino y fondo de arce flameado.",
     description:
       "Barnizado al aceite en tono ámbar borgoña para máxima resonancia armónica. Incluye arco de pernambuco octogonal, puente tallado a mano y estuche térmico de estudio.",
-    imageUrl: "/images/violin_frente.png",
-    hasPhotoAsset: false,
+    imageUrl: "/images/Violín_frente.png",
+    backImageUrl: "/images/Violín_atras.jpg",
+    hasPhotoAsset: true,
     modelUrl: "/models/violin.glb",
     hasGlbModel: false,
     accentColor: "#be123c",

@@ -31,6 +31,7 @@ interface InstrumentViewer3DProps {
   highlight?: string;
   hasGlbModel?: boolean;
   accentColor: string;
+  isCanvasActive: boolean;
 }
 
 function AnimatedInstrumentStage({
@@ -82,6 +83,7 @@ export function InstrumentViewer3D({
   highlight,
   hasGlbModel = false,
   accentColor,
+  isCanvasActive,
 }: InstrumentViewer3DProps) {
   const [isPlaying, setIsPlaying] = useState(true);
   const [faceMode, setFaceMode] = useState<DualFaceMode>("auto");
@@ -146,6 +148,7 @@ export function InstrumentViewer3D({
 
       {/* Escena Three.js */}
       <Canvas
+        frameloop={isCanvasActive ? "always" : "never"}
         shadows="soft"
         dpr={[1, 2]}
         camera={{ position: [0, 0.45, 4.1], fov: 42 }}

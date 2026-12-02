@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { CartDrawer } from "@/components/CartDrawer";
-import { Header } from "@/components/Header";
-import { CartProvider } from "@/context/CartContext";
+import { StoreShell } from "@/components/StoreShell";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -29,6 +27,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="relative flex min-h-full flex-col bg-slate-950 text-white selection:bg-cyan-400/30 selection:text-white">
@@ -49,14 +48,7 @@ export default function RootLayout({
           <div className="absolute -bottom-32 left-1/3 h-96 w-96 rounded-full bg-amber-500/20 blur-3xl" />
         </div>
 
-        <CartProvider>
-          <Header />
-          <main className="relative flex-1">{children}</main>
-          <footer className="border-t border-white/10 bg-slate-950/50 py-6 text-center text-xs text-slate-300 backdrop-blur-md">
-            Sonora Studio · Tienda de Instrumentos Musicales
-          </footer>
-          <CartDrawer />
-        </CartProvider>
+        <StoreShell>{children}</StoreShell>
       </body>
     </html>
   );

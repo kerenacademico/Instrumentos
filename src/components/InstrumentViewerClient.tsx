@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { useCanvasActivity } from "@/context/CanvasActivityContext";
 import { InstrumentCategory } from "@/types/instrument";
 
 interface InstrumentViewerClientProps {
@@ -32,5 +34,37 @@ const InstrumentViewer3D = dynamic(
 );
 
 export function InstrumentViewerClient(props: InstrumentViewerClientProps) {
-  return <InstrumentViewer3D {...props} />;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const isCanvasActive = useCanvasActivity("instrument-detail", isVisible);
+
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.intersectionRatio >= 0.2),
+      { rootMargin: "0px", threshold: 0.2 }
+    );
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={containerRef} className="w-full">
+      {isCanvasActive ? (
+        <InstrumentViewer3D
+          key={`${props.imageUrl ?? ""}:${props.backImageUrl ?? ""}`}
+          {...props}
+          isCanvasActive
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="h-[420px] w-full rounded-2xl border border-white/15 bg-slate-900/45 shadow-2xl shadow-black/40 backdrop-blur-xl sm:h-[500px]"
+        />
+      )}
+    </div>
+  );
 }

@@ -14,6 +14,7 @@ export const ACCESSORIES: AccessoryItem[] = [
     name: "Condensador Multipatrón C414 Studio",
     brand: "AKG Pro",
     category: "microfonos",
+    imageUrl: "/images/Condensador.jpg",
     price: 940,
     stock: 5,
     shortDescription:
@@ -27,6 +28,8 @@ export const ACCESSORIES: AccessoryItem[] = [
     name: "Micrófono Dinámico Cardioide Stage",
     brand: "Shure",
     category: "microfonos",
+    imageUrl: "/images/Micrófono_Dinámico_frente.png",
+    backImageUrl: "/images/Micrófono_Dinámico_atras.jpg",
     price: 125,
     stock: 14,
     shortDescription:
@@ -40,6 +43,7 @@ export const ACCESSORIES: AccessoryItem[] = [
     name: "Set Micrófonos de Batería 5 Piezas",
     brand: "Sennheiser",
     category: "microfonos",
+    imageUrl: "/images/Set_Micrófonos.png",
     price: 590,
     stock: 4,
     shortDescription:
@@ -53,6 +57,7 @@ export const ACCESSORIES: AccessoryItem[] = [
     name: "Cable XLR Balanceado Studio 6m",
     brand: "Mogami Gold",
     category: "cables",
+    imageUrl: "/images/Cable_XLR.jpg",
     price: 68,
     stock: 22,
     shortDescription:
@@ -66,6 +71,7 @@ export const ACCESSORIES: AccessoryItem[] = [
     name: "Cable Instrumento Jack 1/4\" Trenzado 5m",
     brand: "Fender Deluxe",
     category: "cables",
+    imageUrl: "/images/Cable_Instrumento_Jack.jpg",
     price: 38,
     stock: 30,
     shortDescription:
@@ -79,6 +85,7 @@ export const ACCESSORIES: AccessoryItem[] = [
     name: "Set Cables Patch Planos Pedalboard (x3)",
     brand: "Ernie Ball",
     category: "cables",
+    imageUrl: "/images/Set_Cables_Patch.jpg",
     price: 44,
     stock: 18,
     shortDescription:
@@ -92,6 +99,7 @@ export const ACCESSORIES: AccessoryItem[] = [
     name: "Cuerdas Guitarra Níquel .010–.046 (Pack x3)",
     brand: "D'Addario NYXL",
     category: "repuestos",
+    imageUrl: "/images/Cuerdas_Guitarra_Níquel.png",
     price: 42,
     stock: 28,
     shortDescription:
@@ -105,6 +113,7 @@ export const ACCESSORIES: AccessoryItem[] = [
     name: "Set Cuerdas Violín 4/4 + Resina Pro",
     brand: "Thomastik Dominant",
     category: "repuestos",
+    imageUrl: "/images/Set_Cuerdas_Violín.png",
     price: 76,
     stock: 11,
     shortDescription:
@@ -118,6 +127,7 @@ export const ACCESSORIES: AccessoryItem[] = [
     name: "Boquilla Trompeta 3C Plateada + Aceite",
     brand: "Bach Artisan",
     category: "repuestos",
+    imageUrl: "/images/Boquilla_Trompeta.png",
     price: 92,
     stock: 9,
     shortDescription:

@@ -16,14 +16,21 @@ interface StoreFilterContextValue {
   setSelectedCategory: (cat: StageCategoryFilter) => void;
   activeBafleIndex: number;
   setActiveBafleIndex: (idx: number) => void;
-  targetInstrumentSlug: string | null;
-  clearTargetInstrumentSlug: () => void;
   selectCategoryAndScroll: (cat: StageCategoryFilter) => void;
-  jumpToInstrumentStage: (slug: string, category: InstrumentCategory) => void;
-  jumpToBafles: (channelIndex?: number) => void;
 }
 
 const StoreFilterContext = createContext<StoreFilterContextValue | null>(null);
+
+function findVisibleTarget(id: string): HTMLElement | null {
+  return (
+    Array.from(
+      document.querySelectorAll<HTMLElement>(`[id="${id}"]`)
+    ).find((element) => {
+      const bounds = element.getBoundingClientRect();
+      return bounds.width > 0 && bounds.height > 0;
+    }) ?? null
+  );
+}
 
 export function StoreFilterProvider({
   children,
@@ -33,39 +40,11 @@ export function StoreFilterProvider({
   const [selectedCategory, setSelectedCategory] =
     useState<StageCategoryFilter>("todas");
   const [activeBafleIndex, setActiveBafleIndex] = useState(0);
-  const [targetInstrumentSlug, setTargetInstrumentSlug] = useState<string | null>(
-    null
-  );
-
-  const clearTargetInstrumentSlug = useCallback(() => {
-    setTargetInstrumentSlug(null);
-  }, []);
 
   const selectCategoryAndScroll = useCallback((cat: StageCategoryFilter) => {
     setSelectedCategory(cat);
-    setTargetInstrumentSlug(null);
     requestAnimationFrame(() => {
-      const el = document.getElementById("instrumentos");
-      el?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  }, []);
-
-  const jumpToInstrumentStage = useCallback(
-    (slug: string, category: InstrumentCategory) => {
-      if (selectedCategory !== "todas" && selectedCategory !== category) {
-        setSelectedCategory("todas");
-      }
-      setTargetInstrumentSlug(slug);
-    },
-    [selectedCategory]
-  );
-
-  const jumpToBafles = useCallback((channelIndex?: number) => {
-    if (typeof channelIndex === "number") {
-      setActiveBafleIndex(channelIndex);
-    }
-    requestAnimationFrame(() => {
-      const el = document.getElementById("bafles");
+      const el = findVisibleTarget("instrumentos");
       el?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }, []);
@@ -76,20 +55,12 @@ export function StoreFilterProvider({
       setSelectedCategory,
       activeBafleIndex,
       setActiveBafleIndex,
-      targetInstrumentSlug,
-      clearTargetInstrumentSlug,
       selectCategoryAndScroll,
-      jumpToInstrumentStage,
-      jumpToBafles,
     }),
     [
       selectedCategory,
       activeBafleIndex,
-      targetInstrumentSlug,
-      clearTargetInstrumentSlug,
       selectCategoryAndScroll,
-      jumpToInstrumentStage,
-      jumpToBafles,
     ]
   );
 

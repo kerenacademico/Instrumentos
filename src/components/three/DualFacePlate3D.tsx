@@ -1,6 +1,12 @@
 "use client";
 
-import React, { Suspense, useEffect, useMemo, useRef } from "react";
+import React, {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
 import { ThreeEvent, useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
@@ -231,8 +237,8 @@ function PlateBody({
   const groupRef = useRef<THREE.Group>(null);
   const frontMeshRef = useRef<THREE.Mesh>(null);
   const backMeshRef = useRef<THREE.Mesh>(null);
-  const frontMatRef = useRef<THREE.MeshStandardMaterial>(null);
-  const backMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const frontMatRef = useRef<THREE.MeshBasicMaterial>(null);
+  const backMatRef = useRef<THREE.MeshBasicMaterial>(null);
 
   const clockRef = useRef(0);
   const yawRef = useRef(0);
@@ -251,7 +257,7 @@ function PlateBody({
     [planeW, planeH]
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (frontMatRef.current?.map) {
       frontMatRef.current.map.colorSpace = THREE.SRGBColorSpace;
       frontMatRef.current.map.needsUpdate = true;
@@ -270,8 +276,8 @@ function PlateBody({
     };
   }, [softEdgeAlphaMap, rimEdgesGeo]);
 
-  const handlePlateClick = (event: ThreeEvent<MouseEvent>) => {
-    event.stopPropagation();
+  const handlePlateClick = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
     const ctrl = plateControlRef.current;
     if (!ctrl) return;
 
@@ -369,17 +375,18 @@ function PlateBody({
       </lineSegments>
 
       {/* Cara frontal (+Z) con bordes suavizados o silueta limpia */}
-      <mesh ref={frontMeshRef} position={[0, 0, 0.02]} castShadow>
+      <mesh ref={frontMeshRef} position={[0, 0, 0.02]}>
         <planeGeometry args={[planeW, planeH]} />
-        <meshStandardMaterial
+        <meshBasicMaterial
           ref={frontMatRef}
           map={frontTexture}
           alphaMap={useSoftAlphaFront ? softEdgeAlphaMap : null}
+          color="#ffffff"
           side={THREE.FrontSide}
           transparent
           alphaTest={frontIsPng ? 0.05 : 0.01}
-          roughness={0.34}
-          metalness={0.05}
+          toneMapped={false}
+          fog={false}
         />
       </mesh>
 
@@ -389,19 +396,18 @@ function PlateBody({
         position={[0, 0, -0.02]}
         rotation={[0, Math.PI, 0]}
         visible={false}
-        castShadow
       >
         <planeGeometry args={[planeW, planeH]} />
-        <meshStandardMaterial
+        <meshBasicMaterial
           ref={backMatRef}
           map={backTexture ?? frontTexture}
           alphaMap={useSoftAlphaBack ? softEdgeAlphaMap : null}
           side={THREE.FrontSide}
           transparent
           alphaTest={(backTexture ? backIsPng : frontIsPng) ? 0.05 : 0.01}
-          color={backTexture ? "#ffffff" : "#cbd5e1"}
-          roughness={0.34}
-          metalness={0.05}
+          color="#ffffff"
+          toneMapped={false}
+          fog={false}
         />
       </mesh>
     </group>
@@ -509,9 +515,13 @@ export function DualFacePlate3D(props: DualFacePlate3DProps) {
     <SceneErrorBoundary fallback={<ProceduralInstrumentCard {...props} />}>
       <Suspense fallback={<DualFaceFallback />}>
         {props.backUrl ? (
-          <DualTextureLoader {...props} backUrl={props.backUrl} />
+          <DualTextureLoader
+            key={`${props.frontUrl}:${props.backUrl}`}
+            {...props}
+            backUrl={props.backUrl}
+          />
         ) : (
-          <SingleTextureLoader {...props} />
+          <SingleTextureLoader key={props.frontUrl} {...props} />
         )}
       </Suspense>
     </SceneErrorBoundary>

@@ -20,13 +20,13 @@ function getCategoryLabel(category: ProductCategory): string {
 }
 
 function getItemHref(category: ProductCategory, slug: string): string {
-  if (category === "bafles") return "/#bafles";
+  if (category === "bafles") return "/bafles";
   if (
     category === "microfonos" ||
     category === "cables" ||
     category === "repuestos"
   ) {
-    return "/#accesorios";
+    return "/accesorios";
   }
   return `/instruments/${slug}`;
 }

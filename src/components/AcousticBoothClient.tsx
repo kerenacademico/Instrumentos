@@ -7,10 +7,12 @@ import type {
   DualFaceControlState,
   DualFaceMode,
 } from "@/components/three/DualFacePlate3D";
+import { useCanvasActivity } from "@/context/CanvasActivityContext";
 import { useStoreFilter } from "@/context/StoreFilterContext";
 import { formatPrice } from "@/data/instruments";
 import { SOUND_SYSTEMS } from "@/data/soundSystems";
 import { SoundProfileId } from "@/types/soundSystem";
+import type { SoundSystem } from "@/types/soundSystem";
 
 const AcousticBoothCanvas = dynamic(
   () =>
@@ -32,6 +34,10 @@ const FACE_MODE_OPTIONS: { value: DualFaceMode; label: string }[] = [
   { value: "front", label: "Frente" },
   { value: "back", label: "Reverso" },
 ];
+
+interface AcousticBoothClientProps {
+  systems?: SoundSystem[];
+}
 
 function playAcousticProfile(
   ctx: AudioContext,
@@ -207,16 +213,22 @@ function playAcousticProfile(
   });
 }
 
-export function AcousticBoothClient() {
+export function AcousticBoothClient({
+  systems = SOUND_SYSTEMS,
+}: AcousticBoothClientProps) {
+  if (systems.length === 0) {
+    throw new Error("AcousticBoothClient requiere al menos un sistema acústico.");
+  }
+
   const { activeBafleIndex, setActiveBafleIndex } = useStoreFilter();
-  const containerRef = useRef<HTMLElement>(null);
+  const canvasContainerRef = useRef<HTMLDivElement>(null);
   const activeIndexRef = useRef(0);
   const audioPulseRef = useRef(false);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<number | null>(null);
 
   const plateControlRefs = useRef<DualFaceControlState[]>(
-    SOUND_SYSTEMS.map(() => ({
+    systems.map(() => ({
       mode: "auto",
       activeSide: "front",
       cycleElapsed: 0,
@@ -226,33 +238,35 @@ export function AcousticBoothClient() {
   const [isVisible, setIsVisible] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [plateModes, setPlateModes] = useState<Record<string, DualFaceMode>>(
-    () => Object.fromEntries(SOUND_SYSTEMS.map((s) => [s.id, "auto"]))
+    () => Object.fromEntries(systems.map((s) => [s.id, "auto"]))
   );
   const [lastSides, setLastSides] = useState<Record<string, "front" | "back">>(
-    () => Object.fromEntries(SOUND_SYSTEMS.map((s) => [s.id, "front"]))
+    () => Object.fromEntries(systems.map((s) => [s.id, "front"]))
   );
 
-  const safeIndex = Math.min(
-    SOUND_SYSTEMS.length - 1,
-    Math.max(0, activeBafleIndex)
+  const activeSystemId = SOUND_SYSTEMS[activeBafleIndex]?.id;
+  const requestedIndex = systems.findIndex(
+    (system) => system.id === activeSystemId
   );
-  const activeSystem = SOUND_SYSTEMS[safeIndex];
+  const safeIndex = requestedIndex >= 0 ? requestedIndex : 0;
+  const activeSystem = systems[safeIndex];
   const currentMode = plateModes[activeSystem.id] ?? "auto";
   const currentSide = lastSides[activeSystem.id] ?? "front";
+  const isCanvasActive = useCanvasActivity("acoustic-booth", isVisible);
 
   useEffect(() => {
     activeIndexRef.current = safeIndex;
   }, [safeIndex]);
 
   useEffect(() => {
-    const el = containerRef.current;
+    const el = canvasContainerRef.current;
     if (!el) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setIsVisible(entry.isIntersecting);
+        setIsVisible(entry.intersectionRatio >= 0.4);
       },
-      { rootMargin: "160px 0px", threshold: 0.01 }
+      { rootMargin: "0px", threshold: 0.4 }
     );
 
     observer.observe(el);
@@ -327,11 +341,10 @@ export function AcousticBoothClient() {
   return (
     <section
       id="bafles"
-      ref={containerRef}
       aria-labelledby="acoustic-booth-heading"
       className="relative overflow-hidden border-t border-white/10 py-20 sm:py-24"
     >
-      {SOUND_SYSTEMS.map((sys, idx) => (
+      {systems.map((sys, idx) => (
         <div
           key={`${sys.id}-glow`}
           aria-hidden="true"
@@ -365,7 +378,7 @@ export function AcousticBoothClient() {
             </h2>
           </div>
           <p className="max-w-md text-sm text-slate-300">
-            Alterna entre 6 canales de amplificación, gira sus vistas 2.5D y
+            Alterna entre {systems.length} canales de amplificación, gira sus vistas 2.5D y
             escucha en tiempo real su perfil de respuesta acústica.
           </p>
         </header>
@@ -513,15 +526,22 @@ export function AcousticBoothClient() {
             </div>
           </div>
 
-          <div className="relative lg:col-span-7">
-            <AcousticBoothCanvas
-              systems={SOUND_SYSTEMS}
-              activeIndexRef={activeIndexRef}
-              audioPulseRef={audioPulseRef}
-              plateControlRefs={plateControlRefs}
-              onPlateSideFlip={handleDirectFlip}
-              isVisible={isVisible}
-            />
+          <div ref={canvasContainerRef} className="relative lg:col-span-7">
+            {isCanvasActive ? (
+              <AcousticBoothCanvas
+                systems={systems}
+                activeIndexRef={activeIndexRef}
+                audioPulseRef={audioPulseRef}
+                plateControlRefs={plateControlRefs}
+                onPlateSideFlip={handleDirectFlip}
+                isVisible
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="h-[360px] w-full sm:h-[440px] lg:h-[520px]"
+              />
+            )}
           </div>
         </div>
 
@@ -530,7 +550,7 @@ export function AcousticBoothClient() {
           aria-label="Selector de canales de bafles"
           className="mt-8 grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-slate-950/55 p-2.5 shadow-xl shadow-black/40 backdrop-blur-xl sm:grid-cols-3 lg:grid-cols-6"
         >
-          {SOUND_SYSTEMS.map((sys, idx) => {
+          {systems.map((sys, idx) => {
             const active = idx === safeIndex;
             return (
               <button
@@ -538,7 +558,12 @@ export function AcousticBoothClient() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setActiveBafleIndex(idx)}
+                onClick={() => {
+                  const globalIndex = SOUND_SYSTEMS.findIndex(
+                    (system) => system.id === sys.id
+                  );
+                  if (globalIndex >= 0) setActiveBafleIndex(globalIndex);
+                }}
                 className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition ${
                   active
                     ? "border-white/25 bg-white/10 text-white"
