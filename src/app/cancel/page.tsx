@@ -27,8 +27,8 @@ export default function CancelPage() {
           No se realizó ningún cargo
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-slate-300">
-          Cancelaste el proceso de pago en Stripe Checkout. Tus instrumentos
-          siguen guardados en el carrito por si deseas intentarlo más tarde.
+          No se completó el proceso de pago con Wompi. Tus instrumentos siguen
+          guardados en el carrito por si deseas intentarlo más tarde.
         </p>
 
         <div className="mt-7 flex justify-center">

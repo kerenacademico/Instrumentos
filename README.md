@@ -20,6 +20,17 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Pagos con Wompi
+
+El checkout usa Wompi Colombia. Configura estas variables en `.env.local`:
+
+- `NEXT_PUBLIC_SITE_URL`: URL base de la tienda.
+- `NEXT_PUBLIC_WOMPI_PUBLIC_KEY`: llave pública de prueba (`pub_test_`) o producción (`pub_prod_`).
+- `WOMPI_PRIVATE_KEY`: llave privada del mismo entorno (`prv_test_` o `prv_prod_`).
+- `WOMPI_INTEGRITY_SECRET`: secreto de integridad correspondiente al mismo entorno.
+
+Las llaves privada y de integridad solo se usan en el servidor. Los precios del catálogo se interpretan y muestran en COP; Wompi recibe el total en centavos. La ruta de confirmación verifica el estado de la transacción desde el servidor antes de mostrar el pago como aprobado.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
